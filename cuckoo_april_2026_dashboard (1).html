@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CUCKOO — Amazon US Vendor Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f4f3f0;
+  --surface: #ffffff;
+  --surface2: #f9f8f6;
+  --surface3: #eeedea;
+  --border: #e2e0db;
+  --border-subtle: #eae9e5;
+  --text: #1a1a1a;
+  --text2: #5c5a55;
+  --text3: #8f8d87;
+  /* Maroon accent */
+  --accent: #7a2332;
+  --accent-light: #923044;
+  --accent-dim: rgba(122,35,50,.07);
+  --accent-glow: rgba(122,35,50,.04);
+  /* Semantic */
+  --green: #1a8a5c;
+  --green-bg: rgba(26,138,92,.07);
+  --red: #c43b3b;
+  --red-bg: rgba(196,59,59,.06);
+  --amber: #b07d1a;
+  --amber-bg: rgba(176,125,26,.06);
+  /* Functional */
+  --radius: 10px;
+  --radius-sm: 6px;
+  --base-font: 13px;
+  --shadow-card: 0 1px 3px rgba(0,0,0,.04), 0 0 0 1px var(--border-subtle);
+  --shadow-tfoot: 0 -4px 16px rgba(0,0,0,.06);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:var(--base-font);-webkit-font-smoothing:antialiased}
+
+.dashboard{max-width:1520px;margin:0 auto;padding:0 36px 56px}
+
+/* Masthead */
+.masthead{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:18px 36px;margin:0 -36px 24px;
+  border-bottom:1px solid var(--border);
+  background:var(--surface);
+}
+.masthead-left{display:flex;align-items:center;gap:18px}
+.masthead-logo{height:26px}
+.masthead-logo img{height:100%;display:block}
+.masthead-divider{width:1px;height:24px;background:var(--border)}
+.masthead-title h1{font-size:13px;font-weight:700;letter-spacing:.2px;color:var(--text)}
+.masthead-title h1 em{font-style:normal;color:var(--accent);font-weight:700}
+.masthead-title p{font-size:10.5px;color:var(--text3);margin-top:2px}
+.masthead-right{display:flex;gap:8px;align-items:center}
+
+/* Toolbar */
+.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.ctrl{display:inline-flex;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden}
+.ctrl-btn{padding:6px 14px;font-size:11px;font-weight:600;cursor:pointer;color:var(--text3);transition:all .15s;border:none;background:none;font-family:inherit;white-space:nowrap}
+.ctrl-btn:hover{color:var(--text)}
+.ctrl-btn.active{background:var(--accent);color:#fff}
+.ctrl select{padding:6px 28px 6px 10px;font-size:11px;font-weight:600;border-radius:var(--radius-sm);background:var(--surface);border:1px solid var(--border);color:var(--text);cursor:pointer;appearance:none;font-family:inherit;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5'><path d='M0 0l4 5 4-5z' fill='%238f8d87'/></svg>");background-repeat:no-repeat;background-position:right 10px center}
+.ctrl select:hover{border-color:var(--accent)}
+.scale-ctrl{display:flex;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm)}
+.scale-ctrl button{width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;cursor:pointer;color:var(--text3);border:none;background:none;transition:color .15s}
+.scale-ctrl button:hover{color:var(--text)}
+.scale-ctrl span{font-size:9px;color:var(--text3);width:30px;text-align:center;font-family:'JetBrains Mono',monospace;font-weight:500}
+.pdf-btn{padding:6px 14px;font-size:11px;font-weight:600;cursor:pointer;color:var(--text2);border:1px solid var(--border);background:var(--surface);border-radius:var(--radius-sm);font-family:inherit;transition:all .15s;display:inline-flex;align-items:center;gap:5px}
+.pdf-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+/* KPIs */
+.kpi-strip{display:grid;grid-template-columns:1.35fr repeat(4,1fr);gap:14px;margin-bottom:24px}
+.kpi{background:var(--surface);box-shadow:var(--shadow-card);border-radius:var(--radius);padding:20px 22px;border:none}
+.kpi.hero{border:2px solid var(--accent);box-shadow:var(--shadow-card),0 0 0 3px var(--accent-dim)}
+.kpi.hero .kpi-val{font-size:34px;color:var(--accent)}
+.kpi-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;font-weight:600;margin-bottom:8px}
+.kpi-val{font-size:24px;font-weight:800;letter-spacing:-.5px;line-height:1;color:var(--text)}
+.kpi-change{display:inline-flex;align-items:center;font-size:10px;font-weight:700;padding:3px 8px;border-radius:4px;margin-top:10px}
+.kpi-change.up{color:var(--green);background:var(--green-bg)}.kpi-change.down{color:var(--red);background:var(--red-bg)}
+.kpi-sub{font-size:9.5px;color:var(--text3);margin-top:6px;line-height:1.4}
+
+/* Insights */
+.insights-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin-bottom:24px}
+.insight-card{background:var(--surface);box-shadow:var(--shadow-card);border-radius:var(--radius);padding:14px 16px;display:flex;gap:10px;align-items:flex-start;font-size:11.5px;line-height:1.55;color:var(--text2)}
+.insight-card .tag{flex-shrink:0;width:4px;border-radius:2px;min-height:28px;align-self:stretch}
+.insight-card .tag.good{background:var(--green)}.insight-card .tag.warn{background:var(--amber)}.insight-card .tag.bad{background:var(--red)}
+.insight-card b{color:var(--text);font-weight:600}
+.insight-focus{margin-top:6px;font-size:9.5px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+
+/* Sections */
+.section{margin-bottom:28px}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:10px}
+.section-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.4px;color:var(--accent);display:flex;align-items:center;gap:8px}
+.section-label::before{content:'';display:inline-block;width:3px;height:13px;border-radius:2px;background:var(--accent)}
+.section-controls{display:flex;gap:6px;align-items:center}
+
+/* Cards */
+.card{background:var(--surface);box-shadow:var(--shadow-card);border-radius:var(--radius);padding:20px;overflow:hidden}
+.card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:12px;flex-wrap:wrap}
+.card-header h3{font-size:13px;font-weight:700;color:var(--text)}
+.card-header .sub{color:var(--text3);font-size:10px;font-weight:400;margin-left:6px}
+
+/* Tables */
+.data-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.data-table th{text-align:left;color:var(--text3);font-weight:600;padding:9px 10px;border-bottom:2px solid var(--border);text-transform:uppercase;letter-spacing:.6px;font-size:10.5px;background:var(--surface);cursor:pointer;user-select:none;position:sticky;top:0;z-index:2;white-space:nowrap}
+.data-table th:hover{color:var(--text2)}
+.data-table th.sorted-asc::after{content:' ▲';color:var(--accent);font-size:8px}
+.data-table th.sorted-desc::after{content:' ▼';color:var(--accent);font-size:8px}
+.data-table th.right{text-align:right}
+.data-table td{padding:9px 10px;border-bottom:1px solid var(--border-subtle);font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text)}
+.data-table td.right{text-align:right}
+.data-table tr:hover td{background:var(--accent-glow)}
+.data-table .name{font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;color:var(--text);font-size:12.5px}
+.data-table .child-skus{font-family:'Plus Jakarta Sans',sans-serif;font-size:10.5px;color:var(--text3);font-weight:400;display:block;margin-top:2px}
+.data-table .child-row td{background:var(--surface2);font-size:11.5px;padding-left:24px}
+.data-table .child-row .name{font-size:12px;color:var(--text2)}
+.data-table tr.expandable{cursor:pointer}
+.data-table tr.expandable .name::before{content:'›';display:inline-block;margin-right:6px;font-size:12px;color:var(--text3);transition:transform .15s;font-weight:400}
+.data-table tr.expandable.expanded .name::before{transform:rotate(90deg)}
+.data-table .total-row td{border-top:2px solid var(--accent);font-weight:700;background:var(--accent-dim);font-size:12.5px}
+.data-table .total-row .name{font-weight:800;color:var(--accent)}
+.data-table tfoot{position:sticky;bottom:-1px;z-index:3}
+.data-table tfoot tr{border:none}
+.data-table tfoot td{background:var(--surface)!important;border-top:2px solid var(--accent)!important;border-bottom:none!important;box-shadow:0 -1px 0 0 var(--surface), 0 -8px 16px rgba(0,0,0,.08)}
+
+/* Conditional formatting */
+.heat-good{color:var(--green);font-weight:600}.heat-ok{color:var(--amber);font-weight:600}.heat-bad{color:var(--red);font-weight:600}
+.up{color:var(--green)}.down{color:var(--red)}.warn{color:var(--amber)}
+.delta{display:block;font-size:9.5px;font-weight:600;margin-top:2px;letter-spacing:.2px}
+.delta.up{color:var(--green)}.delta.down{color:var(--red)}.delta.flat{color:var(--text3)}
+
+.table-scroll{max-height:520px;overflow-y:auto}
+.table-scroll::-webkit-scrollbar{width:5px}
+.table-scroll::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+.table-scroll::-webkit-scrollbar-track{background:transparent}
+
+/* Search */
+.search-input{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:5px 10px 5px 28px;color:var(--text);font-size:11px;font-family:inherit;width:170px;transition:all .2s;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%238f8d87' stroke-width='2.5'><circle cx='11' cy='11' r='7'/><path d='m20 20-3.5-3.5'/></svg>");background-repeat:no-repeat;background-position:9px center}
+.search-input:focus{outline:none;border-color:var(--accent);width:200px}
+.btn{background:var(--surface);border:1px solid var(--border);color:var(--text3);padding:5px 10px;border-radius:var(--radius-sm);font-size:10px;font-weight:600;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:4px;transition:all .15s}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+
+/* Grid */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+/* Revenue share */
+.rev-share-bar{display:flex;height:22px;border-radius:5px;overflow:hidden;margin:6px 0}
+.rev-share-bar div{transition:opacity .2s;cursor:default}
+.rev-share-bar div:hover{opacity:.75}
+.rev-share-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:9.5px;color:var(--text3);margin-top:6px}
+.rev-share-legend span{display:flex;align-items:center;gap:4px}
+.rev-share-legend .swatch{width:7px;height:7px;border-radius:2px}
+
+/* Donut */
+.donut-container{display:flex;align-items:center;gap:20px}
+.donut{width:120px;height:120px;border-radius:50%;position:relative;flex-shrink:0}
+.donut-inner{position:absolute;top:16px;left:16px;right:16px;bottom:16px;background:var(--surface);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.donut-inner .val{font-size:17px;font-weight:800;color:var(--accent)}
+.donut-inner .lbl{font-size:9px;color:var(--text3)}
+.donut-legend{display:flex;flex-direction:column;gap:6px;font-size:11px;color:var(--text2)}
+.legend-item{display:flex;align-items:center;gap:7px}
+.legend-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+.legend-val{color:var(--text3);font-family:'JetBrains Mono',monospace;font-size:10px;margin-left:auto}
+
+/* Responsive */
+@media(max-width:1200px){.kpi-strip{grid-template-columns:repeat(3,1fr)}.insights-bar{grid-template-columns:1fr 1fr}}
+@media(max-width:768px){.kpi-strip,.grid-2{grid-template-columns:1fr}.dashboard{padding:0 16px 32px}.masthead{padding:16px;margin:0 -16px 20px}.insights-bar{grid-template-columns:1fr}}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.kpi,.card,.insight-card{animation:fadeIn .3s ease both}
+.kpi:nth-child(2){animation-delay:.03s}.kpi:nth-child(3){animation-delay:.06s}.kpi:nth-child(4){animation-delay:.09s}.kpi:nth-child(5){animation-delay:.12s}
+
+.empty-state{text-align:center;padding:40px;color:var(--text3);font-size:11px}
+
+/* Benchmark tooltips */
+.data-table th[data-tip]{position:sticky;top:0;z-index:2}
+.data-table th[data-tip]:hover{color:var(--accent)}
+.bench-tip{display:none;position:absolute;top:100%;right:0;z-index:20;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;min-width:280px;max-width:340px;box-shadow:0 8px 24px rgba(0,0,0,.12);font-size:11px;font-weight:400;text-transform:none;letter-spacing:0;line-height:1.6;color:var(--text2);white-space:normal;cursor:default;pointer-events:auto}
+.data-table th[data-tip]:hover .bench-tip{display:block}
+.bench-tip strong{color:var(--text);font-weight:700;display:block;margin-bottom:4px;font-size:11.5px}
+.bench-tip .bench-row{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid var(--border-subtle)}
+.bench-tip .bench-row:last-of-type{border-bottom:none}
+.bench-tip .bench-label{color:var(--text3)}
+.bench-tip .bench-val{color:var(--text);font-weight:600;font-family:'JetBrains Mono',monospace}
+.bench-tip .bench-src{margin-top:8px;padding-top:6px;border-top:1px solid var(--border);font-size:9px;color:var(--text3);font-style:italic}
+
+/* Print */
+@media print{
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;color-adjust:exact!important}
+  body{background:#fff!important;font-size:9px!important}
+  .dashboard{padding:8px!important;max-width:100%!important}
+  .toolbar,.search-input,.btn,.scale-ctrl,.pdf-btn{display:none!important}
+  .table-scroll{max-height:none!important;overflow:visible!important}
+  .data-table tfoot,.data-table thead th{position:static!important;box-shadow:none!important}
+  .data-table tfoot td{box-shadow:none!important}
+  .kpi-strip{grid-template-columns:repeat(5,1fr)!important}
+  .grid-2{grid-template-columns:1fr 1fr!important}
+  .card,.kpi,.insight-card{break-inside:avoid;animation:none!important;box-shadow:0 0 0 1px #ddd!important}
+  .masthead{break-after:avoid;border-bottom:1px solid #ccc}
+  @page{size:landscape;margin:.35in}
+}
+</style>
+</head>
+<body>
+<div class="dashboard">
+
+  <div class="masthead">
+    <div class="masthead-left">
+      <div class="masthead-logo">
+        <img src="data:image/png;base64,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" alt="CUCKOO">
+      </div>
+      <div class="masthead-divider"></div>
+      <div class="masthead-title">
+        <h1>Amazon US Vendor &bull; <em>Performance Dashboard</em></h1>
+        <p>April 2026 &mdash; Sales, Advertising &amp; Traffic</p>
+      </div>
+    </div>
+    <div class="masthead-right">
+      <div class="scale-ctrl" title="Text size">
+        <button onclick="scaleText(-1)">−</button>
+        <span id="scaleLabel">100%</span>
+        <button onclick="scaleText(1)">+</button>
+      </div>
+      <button class="pdf-btn" onclick="exportPDF()">Export PDF</button>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="ctrl" role="group">
+      <button class="ctrl-btn active" data-view="parent" id="viewParent">Parent ASIN</button>
+      <button class="ctrl-btn" data-view="child" id="viewChild">Child SKU</button>
+    </div>
+    <div class="ctrl">
+      <select id="periodSelect">
+        <option value="pp">vs Prior Period (Mar 2026)</option>
+        <option value="ly">vs Last Year (Apr 2025)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="kpi-strip" id="kpiStrip"></div>
+
+  <!-- Goals & Revenue Mix -->
+  <div class="section">
+    <div class="section-head"><div class="section-label">Goals &amp; Revenue Mix</div></div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header"><h3>April 2026 Goal Tracking</h3></div>
+        <table class="data-table">
+          <thead><tr><th>Metric</th><th class="right">Goal</th><th class="right">Actual</th><th class="right">Variance</th><th class="right">Attainment</th></tr></thead>
+          <tbody>
+            <tr>
+              <td class="name">PO (Purchase Orders)</td>
+              <td class="right">$1,600,000</td>
+              <td class="right">$1,075,292</td>
+              <td class="right down">-$524,708</td>
+              <td class="right heat-bad">67.2%</td>
+            </tr>
+            <tr>
+              <td class="name">POS (Sales)</td>
+              <td class="right">$2,009,168</td>
+              <td class="right">$1,476,885</td>
+              <td class="right down">-$532,283</td>
+              <td class="right heat-bad">73.5%</td>
+            </tr>
+            <tr>
+              <td class="name">Ad Spend vs Budget</td>
+              <td class="right">$94,313</td>
+              <td class="right">$93,780</td>
+              <td class="right">-$533</td>
+              <td class="right heat-ok">99.4%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>Revenue Mix &mdash; Organic vs Ad-Attributed</h3></div>
+        <div id="revMixBar" style="margin:8px 0 14px"></div>
+        <table class="data-table">
+          <thead><tr><th>Source</th><th class="right">Revenue</th><th class="right">Share</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><span class="name" style="display:inline-flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:2px;background:#2563eb;display:inline-block"></span> Ad-Attributed Sales</span></td>
+              <td class="right">$894,052</td>
+              <td class="right">60.5%</td>
+            </tr>
+            <tr>
+              <td><span class="name" style="display:inline-flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:2px;background:#059669;display:inline-block"></span> Organic Sales</span></td>
+              <td class="right">$582,833</td>
+              <td class="right">39.5%</td>
+            </tr>
+            <tr class="total-row">
+              <td><span class="name">Total POS Sales</span></td>
+              <td class="right">$1,476,885</td>
+              <td class="right">100%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><div class="section-label">Strategic Insights</div></div>
+    <div class="insights-bar" id="insightsList"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <div class="section-label" id="salesSectionTitle">Sales Performance</div>
+      <div class="section-controls">
+        <input type="text" class="search-input" placeholder="Search SKU or ASIN..." id="salesSearch">
+        <button class="btn" onclick="exportTable('salesTable','sales_performance')">CSV</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>Revenue, Units &amp; Traffic<span class="sub" id="salesPeriodSub">vs Prior Period</span></h3></div>
+      <div class="table-scroll">
+        <table class="data-table" id="salesTable">
+          <thead><tr id="salesHead"></tr></thead>
+          <tbody id="salesBody"></tbody>
+          <tfoot id="salesFoot"></tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="card">
+      <div class="card-header"><h3>Revenue Share<span class="sub" id="revShareSub">by Parent ASIN</span></h3></div>
+      <div class="rev-share-bar" id="revShareBar"></div>
+      <div class="rev-share-legend" id="revShareLegend"></div>
+    </div>
+  </div>
+
+  <!-- Inventory & Weeks of Cover -->
+  <div class="section">
+    <div class="section-head">
+      <div class="section-label">Inventory &amp; Weeks of Cover</div>
+      <div class="section-controls">
+        <input type="text" class="search-input" placeholder="Search SKU or ASIN..." id="invSearch">
+        <button class="btn" onclick="exportTable('invTable','inventory_woc')">CSV</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>On-Hand, Inbound &amp; WoC<span class="sub">Based on April 2026 weekly unit velocity</span></h3></div>
+      <div class="table-scroll">
+        <table class="data-table" id="invTable">
+          <thead><tr id="invHead"></tr></thead>
+          <tbody id="invBody"></tbody>
+          <tfoot id="invFoot"></tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <div class="section-label" id="adSectionTitle">Advertising Performance</div>
+      <div class="section-controls">
+        <input type="text" class="search-input" placeholder="Search SKU or ASIN..." id="adsSearch">
+        <button class="btn" onclick="exportTable('adsTable','ad_performance')">CSV</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>Ad Spend, Sales &amp; Efficiency<span class="sub" id="adsPeriodSub">Sponsored Products &bull; vs Prior Period</span></h3></div>
+      <div class="table-scroll">
+        <table class="data-table" id="adsTable">
+          <thead><tr id="adsHead"></tr></thead>
+          <tbody id="adsBody"></tbody>
+          <tfoot id="adsFoot"></tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><div class="section-label">Campaign Breakdown</div></div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header"><h3>Spend by Type</h3></div>
+        <div class="donut-container">
+          <div class="donut" style="background:conic-gradient(#2563eb 0% 91.1%,#7c3aed 91.1% 91.1%,#059669 91.1% 100%)">
+            <div class="donut-inner"><div class="val">$99K</div><div class="lbl">Total Spend</div></div>
+          </div>
+          <div class="donut-legend">
+            <div class="legend-item"><span class="legend-dot" style="background:#2563eb"></span> Sponsored Products <span class="legend-val">$90.0K</span></div>
+            <div class="legend-item"><span class="legend-dot" style="background:#7c3aed"></span> Sponsored Brands <span class="legend-val">$3.8K</span></div>
+            <div class="legend-item"><span class="legend-dot" style="background:#059669"></span> DSP <span class="legend-val">$5.0K</span></div>
+          </div>
+        </div>
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border-subtle)">
+          <table class="data-table">
+            <thead><tr><th>Type</th><th class="right">Spend</th><th class="right">Sales</th><th class="right">ACOS</th><th class="right">ROAS</th></tr></thead>
+            <tbody>
+              <tr><td class="name">Sponsored Products</td><td class="right">$89,958</td><td class="right">$894,052</td><td class="right">10.65%</td><td class="right">9.4x</td></tr>
+              <tr><td class="name">Sponsored Brands</td><td class="right">$3,822</td><td class="right">$50,979</td><td class="right">6.63%</td><td class="right">15.1x</td></tr>
+              <tr><td class="name">DSP</td><td class="right">$5,000</td><td class="right">$50,979</td><td class="right">3.56%</td><td class="right">28.1x</td></tr>
+              <tr class="total-row"><td class="name">TOTAL</td><td class="right">$94,958</td><td class="right">$894,052</td><td class="right">9.58%</td><td class="right">10.4x</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Top Campaigns</h3>
+          <div style="display:flex;gap:6px;align-items:center">
+            <input type="text" class="search-input" placeholder="Search..." id="campSearch">
+            <button class="btn" onclick="exportTable('campTable','campaigns')">CSV</button>
+          </div>
+        </div>
+        <div class="table-scroll" style="max-height:380px">
+          <table class="data-table" id="campTable">
+            <thead><tr id="campHead"></tr></thead>
+            <tbody id="campBody"></tbody>
+            <tfoot id="campFoot"></tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><div class="section-label">Multi-Channel Overview</div></div>
+    <div class="card">
+      <div class="card-header"><h3>All Channels &mdash; April 2026</h3></div>
+      <table class="data-table">
+        <thead><tr><th>Channel</th><th class="right">Total POS Sales</th><th class="right">Ad Sales</th><th class="right">Ad Spend</th><th class="right">ACOS</th><th class="right">TACOS</th><th class="right">YoY</th></tr></thead>
+        <tbody>
+          <tr><td class="name">US Vendor</td><td class="right">$1,476,885</td><td class="right">$894,052</td><td class="right">$93,780</td><td class="right">10.49%</td><td class="right heat-good">6.35%</td><td class="right up">+5.3%</td></tr>
+          <tr><td class="name">CA Vendor (USD)</td><td class="right">$154,311</td><td class="right">$67,281</td><td class="right">$5,385</td><td class="right">8.00%</td><td class="right heat-good">3.49%</td><td class="right up">+21.0%</td></tr>
+          <tr><td class="name">CA Seller (USD)</td><td class="right">$28,486</td><td class="right">$12,509</td><td class="right">$1,416</td><td class="right">11.32%</td><td class="right">4.97%</td><td class="right down">-7.6%</td></tr>
+          <tr class="total-row"><td class="name">TOTAL</td><td class="right">$1,476,885</td><td class="right">$894,052</td><td class="right">$93,780</td><td class="right">—</td><td class="right">6.35%</td><td class="right">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div style="text-align:center;padding:20px 0 0;color:var(--text3);font-size:10px;letter-spacing:.5px">
+    CUCKOO ELECTRONICS &mdash; Amazon Vendor US &mdash; April 2026 &bull; Data Source: Amazon Vendor Central
+  </div>
+</div>
+
+<script>
+const RAW_DATA = {"sales": [{"asin": "B0B5B3QBV1", "sku": "CR-0675FG", "parent": "B0CLWNG1VG", "rev": 278276.95, "rev_pp": 311097.76, "rev_ly": 116312.2, "units": 3151, "units_pp": 3559, "units_ly": 1365, "gv": 53256, "gv_pp": 95236, "gv_ly": 27513, "cvr": 5.9167, "cvr_pp": 3.737, "cvr_ly": 4.9613, "asp": 88.31, "asp_pp": 87.41, "asp_ly": 85.21, "ret": 208, "ret_pp": 98, "ret_ly": 66}, {"asin": "B0B44XTV71", "sku": "CRP-ST0609FW", "parent": "B0BKM63P4F", "rev": 136213.39, "rev_pp": 82603.63, "rev_ly": 52496.78, "units": 664, "units_pp": 360, "units_ly": 239, "gv": 20465, "gv_pp": 18717, "gv_ly": 10656, "cvr": 3.2446, "cvr_pp": 1.9234, "cvr_ly": 2.2429, "asp": 205.14, "asp_pp": 229.45, "asp_ly": 219.65, "ret": 42, "ret_pp": 48, "ret_ly": 0}, {"asin": "B0831RL6XK", "sku": "CR-0632F", "parent": "B0DM2R4CXH", "rev": 117115.03, "rev_pp": 56577.31, "rev_ly": 51411.34, "units": 1273, "units_pp": 609, "units_ly": 613, "gv": 36283, "gv_pp": 15176, "gv_ly": 21350, "cvr": 3.5085, "cvr_pp": 4.0129, "cvr_ly": 2.8712, "asp": 92.0, "asp_pp": 92.9, "asp_ly": 83.87, "ret": 44, "ret_pp": 17, "ret_ly": 96}, {"asin": "B0CKWGX2J6", "sku": "CR-0375FG", "parent": "B0CLWNG1VG", "rev": 83639.69, "rev_pp": 45572.76, "rev_ly": 41442.72, "units": 876, "units_pp": 435, "units_ly": 483, "gv": 16544, "gv_pp": 17375, "gv_ly": 17831, "cvr": 5.295, "cvr_pp": 2.5036, "cvr_ly": 2.7088, "asp": 95.48, "asp_pp": 104.76, "asp_ly": 85.8, "ret": 36, "ret_pp": 64, "ret_ly": 67}, {"asin": "B0B4MYBLZQ", "sku": "CR-0375FW", "parent": "B0CLWNG1VG", "rev": 79273.13, "rev_pp": 189875.76, "rev_ly": 172896.68, "units": 698, "units_pp": 2245, "units_ly": 2204, "gv": 27415, "gv_pp": 40098, "gv_ly": 62011, "cvr": 2.5461, "cvr_pp": 5.5988, "cvr_ly": 3.5542, "asp": 113.57, "asp_pp": 84.58, "asp_ly": 78.45, "ret": 161, "ret_pp": 121, "ret_ly": 204}, {"asin": "B00U1XN4L8", "sku": "CR-3032", "parent": "B00U1XN4L8", "rev": 73578.55, "rev_pp": 64724.27, "rev_ly": 85616.19, "units": 260, "units_pp": 216, "units_ly": 365, "gv": 5114, "gv_pp": 4914, "gv_ly": 4497, "cvr": 5.0841, "cvr_pp": 4.3956, "cvr_ly": 8.1165, "asp": 282.99, "asp_pp": 299.65, "asp_ly": 234.56, "ret": 21, "ret_pp": 18, "ret_ly": 31}, {"asin": "B08WFNV82W", "sku": "CR-0675FW", "parent": "B0CLWNG1VG", "rev": 72179.41, "rev_pp": 120741.74, "rev_ly": 114643.28, "units": 710, "units_pp": 1412, "units_ly": 1318, "gv": 28353, "gv_pp": 36651, "gv_ly": 36966, "cvr": 2.5041, "cvr_pp": 3.8526, "cvr_ly": 3.5654, "asp": 101.66, "asp_pp": 85.51, "asp_ly": 86.98, "ret": 111, "ret_pp": 174, "ret_ly": 144}, {"asin": "B00XQEM2BM", "sku": "CRP-P1009SW", "parent": "B0CZQC978W", "rev": 54166.28, "rev_pp": 33979.22, "rev_ly": 8826.61, "units": 265, "units_pp": 160, "units_ly": 38, "gv": 12267, "gv_pp": 10778, "gv_ly": 7946, "cvr": 2.1603, "cvr_pp": 1.4845, "cvr_ly": 0.4782, "asp": 204.4, "asp_pp": 212.37, "asp_ly": 232.28, "ret": 25, "ret_pp": 32, "ret_ly": 13}, {"asin": "B00XQEM2E4", "sku": "CRP-P1009SB", "parent": "B0CZQC978W", "rev": 48978.3, "rev_pp": 118965.99, "rev_ly": 44388.53, "units": 232, "units_pp": 643, "units_ly": 222, "gv": 12667, "gv_pp": 24449, "gv_ly": 11469, "cvr": 1.8315, "cvr_pp": 2.63, "cvr_ly": 1.9357, "asp": 211.11, "asp_pp": 185.02, "asp_ly": 199.95, "ret": 67, "ret_pp": 44, "ret_ly": 26}, {"asin": "B08DP4TGNN", "sku": "CRP-LHTR0609FW", "parent": "B0DMF1XLPB", "rev": 44390.09, "rev_pp": 94066.73, "rev_ly": 56881.2, "units": 102, "units_pp": 230, "units_ly": 144, "gv": 14847, "gv_pp": 17815, "gv_ly": 13263, "cvr": 0.687, "cvr_pp": 1.291, "cvr_ly": 1.0857, "asp": 435.2, "asp_pp": 408.99, "asp_ly": 395.01, "ret": 32, "ret_pp": 35, "ret_ly": 36}, {"asin": "B01MQWFGKG", "sku": "CR-0655F", "parent": "B01MQWFGKG", "rev": 38955.82, "rev_pp": 85504.43, "rev_ly": 104076.46, "units": 326, "units_pp": 989, "units_ly": 1428, "gv": 12036, "gv_pp": 32912, "gv_ly": 36253, "cvr": 2.7085, "cvr_pp": 3.005, "cvr_ly": 3.939, "asp": 119.5, "asp_pp": 86.46, "asp_ly": 72.88, "ret": 47, "ret_pp": 45, "ret_ly": 144}, {"asin": "B01JRTZVVM", "sku": "CRP-P0609S", "parent": "B0CZQC978W", "rev": 30725.68, "rev_pp": 58336.21, "rev_ly": 40918.47, "units": 148, "units_pp": 305, "units_ly": 214, "gv": 10416, "gv_pp": 13386, "gv_ly": 11118, "cvr": 1.4209, "cvr_pp": 2.2785, "cvr_ly": 1.9248, "asp": 207.61, "asp_pp": 191.27, "asp_ly": 191.21, "ret": 33, "ret_pp": 28, "ret_ly": 22}, {"asin": "B09XPC3MNM", "sku": "B09XPC3MNM", "parent": "B0DMF1XLPB", "rev": 28464.75, "rev_pp": 35944.88, "rev_ly": 22384.99, "units": 89, "units_pp": 125, "units_ly": 80, "gv": 4577, "gv_pp": 6491, "gv_ly": 5695, "cvr": 1.9445, "cvr_pp": 1.9257, "cvr_ly": 1.4047, "asp": 319.83, "asp_pp": 287.56, "asp_ly": 279.81, "ret": 19, "ret_pp": 28, "ret_ly": 0}, {"asin": "B0BBPPLBWB", "sku": "B0BBPPLBWB", "parent": "B0BBQ6879P", "rev": 27579.26, "rev_pp": 12157.49, "rev_ly": 22561.57, "units": 79, "units_pp": 30, "units_ly": 64, "gv": 4376, "gv_pp": 3876, "gv_ly": 3290, "cvr": 1.8053, "cvr_pp": 0.774, "cvr_ly": 1.9453, "asp": 349.1, "asp_pp": 405.25, "asp_ly": 352.52, "ret": 5, "ret_pp": 9, "ret_ly": 9}, {"asin": "B0BHMW3BQB", "sku": "CRP-ST1009FW", "parent": "B0BKM63P4F", "rev": 24889.21, "rev_pp": 22200.7, "rev_ly": 24251.4, "units": 88, "units_pp": 75, "units_ly": 100, "gv": 4074, "gv_pp": 9541, "gv_ly": 4593, "cvr": 2.16, "cvr_pp": 0.7861, "cvr_ly": 2.1772, "asp": 282.83, "asp_pp": 296.01, "asp_ly": 242.51, "ret": 14, "ret_pp": 6, "ret_ly": 9}, {"asin": "B0B7P646FD", "sku": "CRP-ST0609FG", "parent": "B0BKM63P4F", "rev": 23052.68, "rev_pp": 28474.16, "rev_ly": 13821.38, "units": 98, "units_pp": 120, "units_ly": 63, "gv": 5366, "gv_pp": 5804, "gv_ly": 4603, "cvr": 1.8263, "cvr_pp": 2.0675, "cvr_ly": 1.3687, "asp": 235.23, "asp_pp": 237.28, "asp_ly": 219.39, "ret": 17, "ret_pp": 15, "ret_ly": 11}, {"asin": "B082QV3J6K", "sku": "CRP-PK1001S", "parent": "B083JMJXDN", "rev": 22462.48, "rev_pp": 21227.06, "rev_ly": 13339.56, "units": 124, "units_pp": 115, "units_ly": 85, "gv": 8214, "gv_pp": 5204, "gv_ly": 5081, "cvr": 1.5096, "cvr_pp": 2.2098, "cvr_ly": 1.6729, "asp": 181.15, "asp_pp": 184.58, "asp_ly": 156.94, "ret": 20, "ret_pp": 18, "ret_ly": 11}, {"asin": "B08F25FVY6", "sku": "CRP-LHTR1009FW", "parent": "B0DMF1XLPB", "rev": 22233.06, "rev_pp": 44770.56, "rev_ly": 33144.1, "units": 40, "units_pp": 101, "units_ly": 69, "gv": 4114, "gv_pp": 8035, "gv_ly": 5339, "cvr": 0.9723, "cvr_pp": 1.257, "cvr_ly": 1.2924, "asp": 555.83, "asp_pp": 443.27, "asp_ly": 480.35, "ret": 13, "ret_pp": 11, "ret_ly": 10}, {"asin": "B0GPGXCYBW", "sku": "CRP-LHTAR0609FW", "parent": "B0GPJ7PPWS", "rev": 17999.7, "rev_pp": 7199.88, "rev_ly": 0, "units": 30, "units_pp": 12, "units_ly": 0, "gv": 14694, "gv_pp": 424, "gv_ly": 0, "cvr": 0.2042, "cvr_pp": 2.8302, "cvr_ly": 0, "asp": 599.99, "asp_pp": 599.99, "asp_ly": 0, "ret": 4, "ret_pp": 1, "ret_ly": 0}, {"asin": "B0G5TQS5R8", "sku": "CR-0301C", "parent": "B0G6GTB3LQ", "rev": 16533.06, "rev_pp": 14107.91, "rev_ly": 0, "units": 505, "units_pp": 443, "units_ly": 0, "gv": 6113, "gv_pp": 6534, "gv_ly": 0, "cvr": 8.2611, "cvr_pp": 6.7799, "cvr_ly": 0, "asp": 32.74, "asp_pp": 31.85, "asp_ly": 0, "ret": 36, "ret_pp": 81, "ret_ly": 0}, {"asin": "B0BBP8X8GG", "sku": "CRP-JHR0609F", "parent": "B0BBQ6879P", "rev": 16045.15, "rev_pp": 11077.08, "rev_ly": 23869.61, "units": 70, "units_pp": 48, "units_ly": 76, "gv": 4550, "gv_pp": 4523, "gv_ly": 4496, "cvr": 1.5385, "cvr_pp": 1.0612, "cvr_ly": 1.6904, "asp": 229.22, "asp_pp": 230.77, "asp_ly": 314.07, "ret": 11, "ret_pp": 7, "ret_ly": 7}, {"asin": "B087H24T6G", "sku": "CRP-RT0609FB", "parent": "B0FT61ZBMN", "rev": 15464.59, "rev_pp": 24922.79, "rev_ly": 26251.21, "units": 58, "units_pp": 98, "units_ly": 138, "gv": 4086, "gv_pp": 4777, "gv_ly": 6796, "cvr": 1.4195, "cvr_pp": 2.0515, "cvr_ly": 2.0306, "asp": 266.63, "asp_pp": 254.31, "asp_ly": 190.23, "ret": 10, "ret_pp": 0, "ret_ly": 13}, {"asin": "B0FXNXR46R", "sku": "CRP-PHTR0609FS", "parent": "B0FXNXR46R", "rev": 15069.24, "rev_pp": 32752.1, "rev_ly": 0, "units": 29, "units_pp": 69, "units_ly": 0, "gv": 6012, "gv_pp": 9723, "gv_ly": 0, "cvr": 0.4824, "cvr_pp": 0.7097, "cvr_ly": 0, "asp": 519.63, "asp_pp": 474.67, "asp_ly": 0, "ret": 10, "ret_pp": 14, "ret_ly": 0}, {"asin": "B0B7Q6DF32", "sku": "CRP-ST1009FG", "parent": "B0BKM63P4F", "rev": 13337.33, "rev_pp": 6809.97, "rev_ly": 8076.38, "units": 49, "units_pp": 44, "units_ly": 31, "gv": 2519, "gv_pp": 3836, "gv_ly": 2399, "cvr": 1.9452, "cvr_pp": 1.147, "cvr_ly": 1.2922, "asp": 272.19, "asp_pp": 154.77, "asp_ly": 260.53, "ret": 2, "ret_pp": 5, "ret_ly": 13}, {"asin": "B00D2CL37W", "sku": "CR-0631F", "parent": "B0DM2R4CXH", "rev": 13265.2, "rev_pp": 10986.58, "rev_ly": 30813.47, "units": 118, "units_pp": 93, "units_ly": 377, "gv": 6489, "gv_pp": 5429, "gv_ly": 16337, "cvr": 1.8185, "cvr_pp": 1.713, "cvr_ly": 2.3076, "asp": 112.42, "asp_pp": 118.14, "asp_ly": 81.73, "ret": 10, "ret_pp": 8, "ret_ly": 8}, {"asin": "B0FXNYNHMX", "sku": "CRP-OHTR0609FW", "parent": "B0FXNYNHMX", "rev": 13126.84, "rev_pp": 3587.06, "rev_ly": 0, "units": 27, "units_pp": 7, "units_ly": 0, "gv": 1268, "gv_pp": 1242, "gv_ly": 0, "cvr": 2.1293, "cvr_pp": 0.5636, "cvr_ly": 0, "asp": 486.18, "asp_pp": 512.44, "asp_ly": 0, "ret": 1, "ret_pp": 6, "ret_ly": 0}, {"asin": "B0CQTTC1VG", "sku": "CR-3055", "parent": "B0CQTTC1VG", "rev": 12935.75, "rev_pp": 11339.19, "rev_ly": 6621.49, "units": 48, "units_pp": 42, "units_ly": 33, "gv": 958, "gv_pp": 775, "gv_ly": 1155, "cvr": 5.0104, "cvr_pp": 5.4194, "cvr_ly": 2.8571, "asp": 269.49, "asp_pp": 269.98, "asp_ly": 200.65, "ret": 6, "ret_pp": 2, "ret_ly": 1}, {"asin": "B083GBLDF3", "sku": "CR-1020F", "parent": "B0F9BGD3VV", "rev": 11902.75, "rev_pp": 14981.43, "rev_ly": 15436.07, "units": 97, "units_pp": 128, "units_ly": 153, "gv": 2910, "gv_pp": 4292, "gv_ly": 5173, "cvr": 3.3333, "cvr_pp": 2.9823, "cvr_ly": 2.9577, "asp": 122.71, "asp_pp": 117.04, "asp_ly": 100.89, "ret": 15, "ret_pp": 14, "ret_ly": 17}, {"asin": "B0FPYDZT52", "sku": "CR-0601C", "parent": "B0G6GTB3LQ", "rev": 10269.96, "rev_pp": 12397.34, "rev_ly": 0, "units": 264, "units_pp": 343, "units_ly": 0, "gv": 4465, "gv_pp": 5457, "gv_ly": 0, "cvr": 5.9127, "cvr_pp": 6.2855, "cvr_ly": 0, "asp": 38.9, "asp_pp": 36.14, "asp_ly": 0, "ret": 32, "ret_pp": 47, "ret_ly": 0}, {"asin": "B0C363Y7HX", "sku": "CR-0633F", "parent": "B0DM2R4CXH", "rev": 9481.9, "rev_pp": 19749.84, "rev_ly": 10403.66, "units": 82, "units_pp": 203, "units_ly": 104, "gv": 4600, "gv_pp": 8990, "gv_ly": 5487, "cvr": 1.7826, "cvr_pp": 2.2581, "cvr_ly": 1.8954, "asp": 115.63, "asp_pp": 97.29, "asp_ly": 100.04, "ret": 15, "ret_pp": 31, "ret_ly": 12}, {"asin": "B087H9ZVKD", "sku": "B087H9ZVKD", "parent": "B0FT61ZBMN", "rev": 8099.73, "rev_pp": 12590.91, "rev_ly": 22945.41, "units": 27, "units_pp": 47, "units_ly": 113, "gv": 2698, "gv_pp": 3012, "gv_ly": 6836, "cvr": 1.0007, "cvr_pp": 1.5604, "cvr_ly": 1.653, "asp": 299.99, "asp_pp": 267.89, "asp_ly": 203.06, "ret": 9, "ret_pp": 5, "ret_ly": 15}, {"asin": "B0CYNVF15J", "sku": "CR-1095", "parent": "B0CYNVF15J", "rev": 7875.83, "rev_pp": 12150.31, "rev_ly": 27576.44, "units": 87, "units_pp": 164, "units_ly": 422, "gv": 2232, "gv_pp": 3349, "gv_ly": 16884, "cvr": 3.8978, "cvr_pp": 4.897, "cvr_ly": 2.4994, "asp": 90.53, "asp_pp": 74.09, "asp_ly": 65.35, "ret": 12, "ret_pp": 14, "ret_ly": 18}, {"asin": "B072NFGLSV", "sku": "CRP-EHSS0309F", "parent": "B072NFGLSV", "rev": 6319.83, "rev_pp": 6409.56, "rev_ly": 8290.48, "units": 17, "units_pp": 20, "units_ly": 33, "gv": 3322, "gv_pp": 2469, "gv_ly": 3675, "cvr": 0.5117, "cvr_pp": 0.81, "cvr_ly": 0.898, "asp": 371.75, "asp_pp": 320.48, "asp_ly": 251.23, "ret": 5, "ret_pp": 1, "ret_ly": 8}, {"asin": "B00NUB6ARI", "sku": "CRP-CHSS1009FN", "parent": "B00NUB6ARI", "rev": 5979.49, "rev_pp": 5468.71, "rev_ly": 16924.68, "units": 11, "units_pp": 10, "units_ly": 41, "gv": 1729, "gv_pp": 1567, "gv_ly": 3389, "cvr": 0.6362, "cvr_pp": 0.6382, "cvr_ly": 1.2098, "asp": 543.59, "asp_pp": 546.87, "asp_ly": 412.8, "ret": 2, "ret_pp": 1, "ret_ly": 8}, {"asin": "B00CCVNX0O", "sku": "CR-0351F", "parent": "B07JCKHNBG", "rev": 5935.9, "rev_pp": 4197.36, "rev_ly": 11289.27, "units": 54, "units_pp": 39, "units_ly": 156, "gv": 2582, "gv_pp": 2485, "gv_ly": 7222, "cvr": 2.0914, "cvr_pp": 1.5694, "cvr_ly": 2.1601, "asp": 109.92, "asp_pp": 107.62, "asp_ly": 72.37, "ret": 5, "ret_pp": 0, "ret_ly": 9}, {"asin": "B0DG7VT7KJ", "sku": "CK-G170BS", "parent": "B0DG7VT7KJ", "rev": 5767.1, "rev_pp": 2617.01, "rev_ly": 4091.88, "units": 159, "units_pp": 50, "units_ly": 65, "gv": 4344, "gv_pp": 1825, "gv_ly": 2538, "cvr": 3.6602, "cvr_pp": 2.7397, "cvr_ly": 2.5611, "asp": 36.27, "asp_pp": 52.34, "asp_ly": 62.95, "ret": 10, "ret_pp": 12, "ret_ly": 20}, {"asin": "B0721ZMW8K", "sku": "CRP-DHSR0609FD", "parent": "B0721ZMW8K", "rev": 5592.86, "rev_pp": 8071.67, "rev_ly": 10434.44, "units": 14, "units_pp": 20, "units_ly": 25, "gv": 2333, "gv_pp": 2692, "gv_ly": 3533, "cvr": 0.6001, "cvr_pp": 0.7429, "cvr_ly": 0.7076, "asp": 399.49, "asp_pp": 403.58, "asp_ly": 417.38, "ret": 4, "ret_pp": 11, "ret_ly": 6}, {"asin": "B0CHG3HVJX", "sku": "B0CHG3HVJX", "parent": "B0CHG3HVJX", "rev": 5189.58, "rev_pp": 9327.07, "rev_ly": 6852.74, "units": 42, "units_pp": 89, "units_ly": 68, "gv": 2625, "gv_pp": 4599, "gv_ly": 4305, "cvr": 1.6, "cvr_pp": 1.9352, "cvr_ly": 1.5796, "asp": 123.56, "asp_pp": 104.8, "asp_ly": 100.78, "ret": 14, "ret_pp": 10, "ret_ly": 20}, {"asin": "B0842DDJL4", "sku": "CR-0810F", "parent": "B0F9BGD3VV", "rev": 4746.6, "rev_pp": 8308.42, "rev_ly": 1169.86, "units": 51, "units_pp": 88, "units_ly": 13, "gv": 1817, "gv_pp": 2951, "gv_ly": 1439, "cvr": 2.8068, "cvr_pp": 2.982, "cvr_ly": 0.9034, "asp": 93.07, "asp_pp": 94.41, "asp_ly": 89.99, "ret": 3, "ret_pp": 13, "ret_ly": 0}, {"asin": "B08TQX6FSS", "sku": "CBM-AAB101S", "parent": "B08TQX6FSS", "rev": 4406.74, "rev_pp": 5161.93, "rev_ly": 45571.25, "units": 39, "units_pp": 0, "units_ly": 503, "gv": 2115, "gv_pp": 3219, "gv_ly": 18000, "cvr": 1.844, "cvr_pp": 0.0, "cvr_ly": 2.7944, "asp": 112.99, "asp_pp": 0, "asp_ly": 90.6, "ret": 5, "ret_pp": 3, "ret_ly": 27}, {"asin": "B00NJ12KAU", "sku": "CRP-BHSS0609F", "parent": "B00NJ12KAU", "rev": 3597.59, "rev_pp": 1129.47, "rev_ly": 13250.79, "units": 9, "units_pp": 3, "units_ly": 43, "gv": 1057, "gv_pp": 1070, "gv_ly": 2809, "cvr": 0.8515, "cvr_pp": 0.2804, "cvr_ly": 1.5308, "asp": 399.73, "asp_pp": 376.49, "asp_ly": 308.16, "ret": 2, "ret_pp": 1, "ret_ly": 5}, {"asin": "B01LYLW8P6", "sku": "CR-0671V", "parent": "B01LYLW8P6", "rev": 3515.55, "rev_pp": 11403.02, "rev_ly": 12972.51, "units": 45, "units_pp": 188, "units_ly": 236, "gv": 1764, "gv_pp": 5153, "gv_ly": 8228, "cvr": 2.551, "cvr_pp": 3.6484, "cvr_ly": 2.8683, "asp": 78.12, "asp_pp": 60.65, "asp_ly": 54.97, "ret": 10, "ret_pp": 0, "ret_ly": 28}, {"asin": "B075R7VL2Z", "sku": "CMC-QSB501S", "parent": "B0813XN5P9", "rev": 3189.52, "rev_pp": 3727.82, "rev_ly": 6595.37, "units": 19, "units_pp": 20, "units_ly": 44, "gv": 1363, "gv_pp": 1426, "gv_ly": 3858, "cvr": 1.394, "cvr_pp": 1.4025, "cvr_ly": 1.1405, "asp": 167.87, "asp_pp": 186.39, "asp_ly": 149.89, "ret": 6, "ret_pp": 8, "ret_ly": 0}, {"asin": "B071H1FXFC", "sku": "B071H1FXFC", "parent": "B071H1FXFC", "rev": 3107.21, "rev_pp": 3509.78, "rev_ly": 16768.54, "units": 8, "units_pp": 9, "units_ly": 59, "gv": 6993, "gv_pp": 5691, "gv_ly": 5042, "cvr": 0.1144, "cvr_pp": 0.1581, "cvr_ly": 1.1702, "asp": 388.4, "asp_pp": 389.98, "asp_ly": 284.21, "ret": 1, "ret_pp": 4, "ret_ly": 10}, {"asin": "B0C91WFFWQ", "sku": "B0C91WFFWQ", "parent": "B0C91WFFWQ", "rev": 3099.69, "rev_pp": 6090.96, "rev_ly": 19445.98, "units": 30, "units_pp": 57, "units_ly": 206, "gv": 1332, "gv_pp": 2314, "gv_ly": 5415, "cvr": 2.2523, "cvr_pp": 2.4633, "cvr_ly": 3.8042, "asp": 103.32, "asp_pp": 106.86, "asp_ly": 94.4, "ret": 10, "ret_pp": 22, "ret_ly": 29}, {"asin": "B0991JHP9G", "sku": "B0991JHP9G", "parent": "B0991JHP9G", "rev": 2544.62, "rev_pp": 4390.3, "rev_ly": 0, "units": 22, "units_pp": 38, "units_ly": 0, "gv": 1502, "gv_pp": 4817, "gv_ly": 6, "cvr": 1.4647, "cvr_pp": 0.7889, "cvr_ly": 0.0, "asp": 115.66, "asp_pp": 115.53, "asp_ly": 0, "ret": 2, "ret_pp": 1, "ret_ly": 0}, {"asin": "B00PGC9R42", "sku": "B00PGC9R42", "parent": "B00PGC9R42", "rev": 2428.67, "rev_pp": 2155.18, "rev_ly": 3187.23, "units": 155, "units_pp": 109, "units_ly": 127, "gv": 701, "gv_pp": 662, "gv_ly": 994, "cvr": 22.1113, "cvr_pp": 16.4653, "cvr_ly": 12.7767, "asp": 15.67, "asp_pp": 19.77, "asp_ly": 25.1, "ret": 7, "ret_pp": 13, "ret_ly": 15}, {"asin": "B0GJJDG93W", "sku": "CR-HA0810FW", "parent": "B0GJHNV6VF", "rev": 2239.93, "rev_pp": 1599.95, "rev_ly": 0, "units": 7, "units_pp": 5, "units_ly": 0, "gv": 557, "gv_pp": 645, "gv_ly": 0, "cvr": 1.2567, "cvr_pp": 0.7752, "cvr_ly": 0, "asp": 319.99, "asp_pp": 319.99, "asp_ly": 0, "ret": 0, "ret_pp": 0, "ret_ly": 0}, {"asin": "B09KT5H27B", "sku": "B09KT5H27B", "parent": "B09KT5H27B", "rev": 2026.32, "rev_pp": 0, "rev_ly": 1166.43, "units": 4, "units_pp": 0, "units_ly": 0, "gv": 147, "gv_pp": 99, "gv_ly": 266, "cvr": 2.7211, "cvr_pp": 0.0, "cvr_ly": 0.0, "asp": 506.58, "asp_pp": 0, "asp_ly": 0, "ret": 0, "ret_pp": 0, "ret_ly": 0}, {"asin": "B08ZH4JJHM", "sku": "CAC-I0510FW", "parent": "B08P2GTCGC", "rev": 1889.08, "rev_pp": 1966.36, "rev_ly": 9540.81, "units": 17, "units_pp": 18, "units_ly": 129, "gv": 498, "gv_pp": 571, "gv_ly": 1800, "cvr": 3.4137, "cvr_pp": 3.1524, "cvr_ly": 7.1667, "asp": 111.12, "asp_pp": 109.24, "asp_ly": 73.96, "ret": 3, "ret_pp": 0, "ret_ly": 8}, {"asin": "B0DJG9XZ1V", "sku": "CCM-AK011B", "parent": "B0DJG9XZ1V", "rev": 1826.54, "rev_pp": 3765.29, "rev_ly": 1485.23, "units": 34, "units_pp": 78, "units_ly": 18, "gv": 1061, "gv_pp": 2527, "gv_ly": 2334, "cvr": 3.2045, "cvr_pp": 3.0867, "cvr_ly": 0.7712, "asp": 53.72, "asp_pp": 48.27, "asp_ly": 82.51, "ret": 7, "ret_pp": 6, "ret_ly": 14}, {"asin": "B0GPHBR65G", "sku": "CRP-LHTAR0609FB", "parent": "B0GPJ7PPWS", "rev": 1799.97, "rev_pp": 0, "rev_ly": 0, "units": 3, "units_pp": 0, "units_ly": 0, "gv": 538, "gv_pp": 179, "gv_ly": 0, "cvr": 0.5576, "cvr_pp": 0.0, "cvr_ly": 0, "asp": 599.99, "asp_pp": 0, "asp_ly": 0, "ret": 1, "ret_pp": 0, "ret_ly": 0}, {"asin": "B00PGBUK0I", "sku": "B00PGBUK0I", "parent": "B00PGBUK0I", "rev": 1767.1, "rev_pp": 2335.58, "rev_ly": 2082.37, "units": 118, "units_pp": 156, "units_ly": 139, "gv": 731, "gv_pp": 861, "gv_ly": 1198, "cvr": 16.1423, "cvr_pp": 18.1185, "cvr_ly": 11.6027, "asp": 14.98, "asp_pp": 14.97, "asp_ly": 14.98, "ret": 15, "ret_pp": 19, "ret_ly": 14}, {"asin": "B09NMSXPB2", "sku": "CAC-K1910FW", "parent": "B0DNS13VYB", "rev": 1704.45, "rev_pp": 4606.62, "rev_ly": 8009.63, "units": 4, "units_pp": 17, "units_ly": 26, "gv": 440, "gv_pp": 721, "gv_ly": 1031, "cvr": 0.9091, "cvr_pp": 2.3578, "cvr_ly": 2.5218, "asp": 426.11, "asp_pp": 270.98, "asp_ly": 308.06, "ret": 2, "ret_pp": 1, "ret_ly": 0}, {"asin": "B0BFD57VRL", "sku": "B0BFD57VRL", "parent": "B0BFD57VRL", "rev": 1679.76, "rev_pp": 1783.94, "rev_ly": 1698.27, "units": 24, "units_pp": 25, "units_ly": 29, "gv": 118, "gv_pp": 171, "gv_ly": 273, "cvr": 20.339, "cvr_pp": 14.6199, "cvr_ly": 10.6227, "asp": 69.99, "asp_pp": 71.36, "asp_ly": 58.56, "ret": 2, "ret_pp": 0, "ret_ly": 0}, {"asin": "B0C125Y46W", "sku": "B0C125Y46W", "parent": "B0C125Y46W", "rev": 1338.77, "rev_pp": 3760.59, "rev_ly": 2456.46, "units": 9, "units_pp": 35, "units_ly": 13, "gv": 826, "gv_pp": 1302, "gv_ly": 1258, "cvr": 1.0896, "cvr_pp": 2.6882, "cvr_ly": 1.0334, "asp": 148.75, "asp_pp": 107.45, "asp_ly": 188.96, "ret": 2, "ret_pp": 7, "ret_ly": 1}, {"asin": "B0GJGDC36Z", "sku": "CR-HA0810FG", "parent": "B0GJHNV6VF", "rev": 1279.96, "rev_pp": 0, "rev_ly": 0, "units": 4, "units_pp": 0, "units_ly": 0, "gv": 271, "gv_pp": 325, "gv_ly": 0, "cvr": 1.476, "cvr_pp": 0.0, "cvr_ly": 0, "asp": 319.99, "asp_pp": 0, "asp_ly": 0, "ret": 0, "ret_pp": 0, "ret_ly": 0}, {"asin": "B0BF8V1THG", "sku": "B0BF8V1THG", "parent": "B0DM857MD2", "rev": 959.88, "rev_pp": 690.02, "rev_ly": 639.83, "units": 24, "units_pp": 23, "units_ly": 16, "gv": 71, "gv_pp": 57, "gv_ly": 91, "cvr": 33.8028, "cvr_pp": 40.3509, "cvr_ly": 17.5824, "asp": 39.99, "asp_pp": 30.0, "asp_ly": 39.99, "ret": 0, "ret_pp": 0, "ret_ly": 0}, {"asin": "B0BWGSQ7Q8", "sku": "CF-AC1410WH", "parent": "B0BWGSQ7Q8", "rev": 953.06, "rev_pp": 1119.93, "rev_ly": 869.9, "units": 6, "units_pp": 7, "units_ly": 7, "gv": 834, "gv_pp": 697, "gv_ly": 1033, "cvr": 0.7194, "cvr_pp": 1.0043, "cvr_ly": 0.6776, "asp": 158.84, "asp_pp": 159.99, "asp_ly": 124.27, "ret": 1, "ret_pp": 0, "ret_ly": 2}, {"asin": "B0D5GJGCXN", "sku": "CVC-A1410NW", "parent": "B0D5GJGCXN", "rev": 667.34, "rev_pp": 1236.27, "rev_ly": 1794.89, "units": 4, "units_pp": 8, "units_ly": 6, "gv": 370, "gv_pp": 885, "gv_ly": 2251, "cvr": 1.0811, "cvr_pp": 0.904, "cvr_ly": 0.2665, "asp": 166.84, "asp_pp": 154.53, "asp_ly": 299.15, "ret": 0, "ret_pp": 0, "ret_ly": 0}, {"asin": "B0D7GH3KTS", "sku": "CF-ECL1010WH", "parent": "B0D7GH3KTS", "rev": 600.06, "rev_pp": 357.11, "rev_ly": 592.3, "units": 4, "units_pp": 3, "units_ly": 6, "gv": 272, "gv_pp": 376, "gv_ly": 300, "cvr": 1.4706, "cvr_pp": 0.7979, "cvr_ly": 2.0, "asp": 150.01, "asp_pp": 119.04, "asp_ly": 98.72, "ret": 1, "ret_pp": 0, "ret_ly": 0}, {"asin": "B0787GV5KB", "sku": "B0787GV5KB", "parent": "B0787GV5KB", "rev": 519.99, "rev_pp": 574.0, "rev_ly": 0, "units": 1, "units_pp": 0, "units_ly": 0, "gv": 705, "gv_pp": 663, "gv_ly": 105, "cvr": 0.1418, "cvr_pp": 0.0, "cvr_ly": 0.0, "asp": 519.99, "asp_pp": 0, "asp_ly": 0, "ret": 0, "ret_pp": 0, "ret_ly": 0}, {"asin": "B0BLJ7NCQL", "sku": "B0BLJ7NCQL", "parent": "B0BLJ7NCQL", "rev": 499.91, "rev_pp": 1501.23, "rev_ly": 0, "units": 1, "units_pp": 3, "units_ly": 0, "gv": 13, "gv_pp": 55, "gv_ly": 146, "cvr": 7.6923, "cvr_pp": 5.4545, "cvr_ly": 0.0, "asp": 499.91, "asp_pp": 500.41, "asp_ly": 0, "ret": 1, "ret_pp": 0, "ret_ly": 0}, {"asin": "B0BZGTKLDX", "sku": "B0BZGTKLDX", "parent": "B0DNM1VMYB", "rev": 492.63, "rev_pp": 544.64, "rev_ly": 73.69, "units": 9, "units_pp": 11, "units_ly": 2, "gv": 67, "gv_pp": 116, "gv_ly": 90, "cvr": 13.4328, "cvr_pp": 9.4828, "cvr_ly": 2.2222, "asp": 54.74, "asp_pp": 49.51, "asp_ly": 36.84, "ret": 0, "ret_pp": 0, "ret_ly": 0}, {"asin": "B0DYKWV9HW", "sku": "CCM-BD011B", "parent": "B0DYKWV9HW", "rev": 402.98, "rev_pp": 204.89, "rev_ly": 1279.71, "units": 9, "units_pp": 5, "units_ly": 21, "gv": 222, "gv_pp": 340, "gv_ly": 1468, "cvr": 4.0541, "cvr_pp": 1.4706, "cvr_ly": 1.4305, "asp": 44.78, "asp_pp": 40.98, "asp_ly": 60.94, "ret": 0, "ret_pp": 0, "ret_ly": 0}, {"asin": "B00HUWDKWG", "sku": "B00HUWDKWG", "parent": "B00HUWDKWG", "rev": 339.32, "rev_pp": 314.77, "rev_ly": 229.43, "units": 34, "units_pp": 30, "units_ly": 23, "gv": 342, "gv_pp": 249, "gv_ly": 202, "cvr": 9.9415, "cvr_pp": 12.0482, "cvr_ly": 11.3861, "asp": 9.98, "asp_pp": 10.49, "asp_ly": 9.98, "ret": 10, "ret_pp": 4, "ret_ly": 15}, {"asin": "B0DXQQXCBK", "sku": "COP-B2810HGB", "parent": "B0DYD8NNZV", "rev": 273.78, "rev_pp": 379.93, "rev_ly": 1239.95, "units": 6, "units_pp": 8, "units_ly": 27, "gv": 516, "gv_pp": 366, "gv_ly": 1091, "cvr": 1.1628, "cvr_pp": 2.1858, "cvr_ly": 2.4748, "asp": 45.63, "asp_pp": 47.49, "asp_ly": 45.92, "ret": 0, "ret_pp": 0, "ret_ly": 0}, {"asin": "B07LFPK4GD", "sku": "B07LFPK4GD", "parent": "B07LFPK4GD", "rev": 196.71, "rev_pp": 17.58, "rev_ly": 170.9, "units": 11, "units_pp": 1, "units_ly": 9, "gv": 86, "gv_pp": 16, "gv_ly": 31, "cvr": 12.7907, "cvr_pp": 6.25, "cvr_ly": 29.0323, "asp": 17.88, "asp_pp": 17.58, "asp_ly": 18.99, "ret": 0, "ret_pp": 0, "ret_ly": 0}, {"asin": "B0BYRFF57N", "sku": "B0BYRFF57N", "parent": "B0BYRFF57N", "rev": 172.78, "rev_pp": 278.27, "rev_ly": 0, "units": 1, "units_pp": 2, "units_ly": 0, "gv": 303, "gv_pp": 299, "gv_ly": 0, "cvr": 0.33, "cvr_pp": 0.6689, "cvr_ly": 0, "asp": 172.78, "asp_pp": 139.14, "asp_ly": 0, "ret": 0, "ret_pp": 0, "ret_ly": 0}, {"asin": "B0DXR672QZ", "sku": "CFP-B2810HGB", "parent": "B0DYD8NNZV", "rev": 101.14, "rev_pp": 394.62, "rev_ly": 439.93, "units": 2, "units_pp": 8, "units_ly": 10, "gv": 190, "gv_pp": 183, "gv_ly": 623, "cvr": 1.0526, "cvr_pp": 4.3716, "cvr_ly": 1.6051, "asp": 50.57, "asp_pp": 49.33, "asp_ly": 43.99, "ret": 1, "ret_pp": 0, "ret_ly": 0}, {"asin": "B0F51W2R91", "sku": "CR-0661F", "parent": "B0F51W2R91", "rev": 99.99, "rev_pp": 399.96, "rev_ly": 0, "units": 1, "units_pp": 4, "units_ly": 0, "gv": 490, "gv_pp": 529, "gv_ly": 23, "cvr": 0.2041, "cvr_pp": 0.7561, "cvr_ly": 0.0, "asp": 99.99, "asp_pp": 99.99, "asp_ly": 0, "ret": 0, "ret_pp": 0, "ret_ly": 0}, {"asin": "B0DL7SYPVW", "sku": "B0DL7SYPVW", "parent": "B0DL7SYPVW", "rev": 51.51, "rev_pp": 64.2, "rev_ly": 62.93, "units": 5, "units_pp": 7, "units_ly": 8, "gv": 9, "gv_pp": 30, "gv_ly": 85, "cvr": 55.5556, "cvr_pp": 23.3333, "cvr_ly": 9.4118, "asp": 10.3, "asp_pp": 9.17, "asp_ly": 7.87, "ret": 0, "ret_pp": 0, "ret_ly": 0}, {"asin": "B08CBKKL9Z", "sku": "B08CBKKL9Z", "parent": "B08CBKKL9Z", "rev": 0.0, "rev_pp": 0, "rev_ly": 0, "units": 0, "units_pp": 0, "units_ly": 0, "gv": 139, "gv_pp": 137, "gv_ly": 333, "cvr": 0.0, "cvr_pp": 0.0, "cvr_ly": 0.0, "asp": 0, "asp_pp": 0, "asp_ly": 0, "ret": 1, "ret_pp": 0, "ret_ly": 0}, {"asin": "B072NFM485", "sku": "B072NFM485", "parent": "B072NFM485", "rev": 0.0, "rev_pp": 0, "rev_ly": 0, "units": 0, "units_pp": 0, "units_ly": 0, "gv": 0, "gv_pp": 0, "gv_ly": 0, "cvr": 0, "cvr_pp": 0, "cvr_ly": 0, "asp": 0, "asp_pp": 0, "asp_ly": 0, "ret": 0, "ret_pp": 0, "ret_ly": 0}, {"asin": "B08HP1HCQG", "sku": "B08HP1HCQG", "parent": "B08HP1HCQG", "rev": 0.0, "rev_pp": 0, "rev_ly": 0, "units": 0, "units_pp": 0, "units_ly": 0, "gv": 0, "gv_pp": 0, "gv_ly": 0, "cvr": 0, "cvr_pp": 0, "cvr_ly": 0, "asp": 0, "asp_pp": 0, "asp_ly": 0, "ret": 0, "ret_pp": 0, "ret_ly": 0}, {"asin": "B09KBG7Z2R", "sku": "CAC-AB0610FI", "parent": "B0DM857MD2", "rev": 0.0, "rev_pp": 0, "rev_ly": 0, "units": 0, "units_pp": 0, "units_ly": 0, "gv": 0, "gv_pp": 0, "gv_ly": 0, "cvr": 0, "cvr_pp": 0, "cvr_ly": 0, "asp": 0, "asp_pp": 0, "asp_ly": 0, "ret": 0, "ret_pp": 0, "ret_ly": 0}, {"asin": "B08H4TZQ1N", "sku": "B08H4TZQ1N", "parent": "B08H4TZQ1N", "rev": 0.0, "rev_pp": 0, "rev_ly": 0, "units": 0, "units_pp": 0, "units_ly": 0, "gv": 0, "gv_pp": 0, "gv_ly": 0, "cvr": 0, "cvr_pp": 0, "cvr_ly": 0, "asp": 0, "asp_pp": 0, "asp_ly": 0, "ret": 0, "ret_pp": 0, "ret_ly": 0}, {"asin": "B09M7MSWSB", "sku": "B09M7MSWSB", "parent": "B0DYLBK7CK", "rev": 0.0, "rev_pp": 0, "rev_ly": 0, "units": 0, "units_pp": 0, "units_ly": 0, "gv": 25, "gv_pp": 47, "gv_ly": 47, "cvr": 0.0, "cvr_pp": 0.0, "cvr_ly": 0.0, "asp": 0, "asp_pp": 0, "asp_ly": 0, "ret": 0, "ret_pp": 0, "ret_ly": 0}, {"asin": "B071KMD3GY", "sku": "B071KMD3GY", "parent": "B071KMD3GY", "rev": 0.0, "rev_pp": 0, "rev_ly": 0, "units": 0, "units_pp": 0, "units_ly": 0, "gv": 0, "gv_pp": 0, "gv_ly": 0, "cvr": 0, "cvr_pp": 0, "cvr_ly": 0, "asp": 0, "asp_pp": 0, "asp_ly": 0, "ret": 0, "ret_pp": 0, "ret_ly": 0}, {"asin": "B07NJSBSQ3", "sku": "B07NJSBSQ3", "parent": "B0813XN5P9", "rev": 0.0, "rev_pp": 0, "rev_ly": 0, "units": 0, "units_pp": 0, "units_ly": 0, "gv": 0, "gv_pp": 0, "gv_ly": 0, "cvr": 0, "cvr_pp": 0, "cvr_ly": 0, "asp": 0, "asp_pp": 0, "asp_ly": 0, "ret": 0, "ret_pp": 0, "ret_ly": 0}, {"asin": "B07L8PNYVB", "sku": "B07L8PNYVB", "parent": "B07MY348TW", "rev": 0.0, "rev_pp": 0, "rev_ly": 0, "units": 0, "units_pp": 0, "units_ly": 0, "gv": 0, "gv_pp": 0, "gv_ly": 0, "cvr": 0, "cvr_pp": 0, "cvr_ly": 0, "asp": 0, "asp_pp": 0, "asp_ly": 0, "ret": 0, "ret_pp": 0, "ret_ly": 0}, {"asin": "B0B8GGDRTC", "sku": "CAC-R1510FW", "parent": "B0DNM1VMYB", "rev": 0.0, "rev_pp": 0, "rev_ly": 0, "units": 0, "units_pp": 0, "units_ly": 0, "gv": 0, "gv_pp": 0, "gv_ly": 0, "cvr": 0, "cvr_pp": 0, "cvr_ly": 0, "asp": 0, "asp_pp": 0, "asp_ly": 0, "ret": 0, "ret_pp": 0, "ret_ly": 0}, {"asin": "B01LZWPUUW", "sku": "B01LZWPUUW", "parent": "B01LZWPUUW", "rev": 0.0, "rev_pp": 0, "rev_ly": 0, "units": 0, "units_pp": 0, "units_ly": 0, "gv": 0, "gv_pp": 0, "gv_ly": 0, "cvr": 0, "cvr_pp": 0, "cvr_ly": 0, "asp": 0, "asp_pp": 0, "asp_ly": 0, "ret": 0, "ret_pp": 0, "ret_ly": 0}, {"asin": "B0891PDG9N", "sku": "CAC-I0510FW", "parent": "B08P2GTCGC", "rev": 0.0, "rev_pp": 0, "rev_ly": 0, "units": 0, "units_pp": 0, "units_ly": 0, "gv": 0, "gv_pp": 0, "gv_ly": 0, "cvr": 0, "cvr_pp": 0, "cvr_ly": 0, "asp": 0, "asp_pp": 0, "asp_ly": 0, "ret": 0, "ret_pp": 0, "ret_ly": 0}, {"asin": "B07ZQSCRSN", "sku": "B07ZQSCRSN", "parent": "B08MR2FSQQ", "rev": 0.0, "rev_pp": 0, "rev_ly": 0, "units": 0, "units_pp": 0, "units_ly": 0, "gv": 0, "gv_pp": 0, "gv_ly": 0, "cvr": 0, "cvr_pp": 0, "cvr_ly": 0, "asp": 0, "asp_pp": 0, "asp_ly": 0, "ret": 0, "ret_pp": 0, "ret_ly": 0}, {"asin": "B09BG767CZ", "sku": "B09BG767CZ", "parent": "B09BG767CZ", "rev": 0.0, "rev_pp": 0, "rev_ly": 0, "units": 0, "units_pp": 0, "units_ly": 0, "gv": 1, "gv_pp": 0, "gv_ly": 204, "cvr": 0.0, "cvr_pp": 0, "cvr_ly": 0.0, "asp": 0, "asp_pp": 0, "asp_ly": 0, "ret": 0, "ret_pp": 0, "ret_ly": 0}], "ads": [{"asin": "B0B5B3QBV1", "sku": "CR-0675FG", "parent": "B0CLWNG1VG", "total_rev": 278276.95, "ad_sales": 164556.77, "imps": 2476802, "clicks": 19415, "cost": 20568.6, "units": 1780, "units_same": 1780}, {"asin": "B0B4MYBLZQ", "sku": "CR-0375FW", "parent": "B0CLWNG1VG", "total_rev": 79273.13, "ad_sales": 77470.51, "imps": 1676505, "clicks": 8964, "cost": 10053.69, "units": 698, "units_same": 698}, {"asin": "B0831RL6XK", "sku": "CR-0632F", "parent": "B0DM2R4CXH", "total_rev": 117115.03, "ad_sales": 80870.23, "imps": 3212120, "clicks": 11503, "cost": 8098.54, "units": 840, "units_same": 840}, {"asin": "B08DP4TGNN", "sku": "CRP-LHTR0609FW", "parent": "B0DMF1XLPB", "total_rev": 44390.09, "ad_sales": 65419.38, "imps": 1507073, "clicks": 7185, "cost": 6525.67, "units": 198, "units_same": 198}, {"asin": "B0B44XTV71", "sku": "CRP-ST0609FW", "parent": "B0BKM63P4F", "total_rev": 136213.39, "ad_sales": 74122.81, "imps": 1866705, "clicks": 6312, "cost": 4799.55, "units": 362, "units_same": 362}, {"asin": "B0CKWGX2J6", "sku": "CR-0375FG", "parent": "B0CLWNG1VG", "total_rev": 83639.69, "ad_sales": 40269.27, "imps": 613105, "clicks": 4264, "cost": 3818.52, "units": 417, "units_same": 417}, {"asin": "B00U1XN4L8", "sku": "CR-3032", "parent": "B00U1XN4L8", "total_rev": 73578.55, "ad_sales": 38158.75, "imps": 825027, "clicks": 2427, "cost": 3578.53, "units": 133, "units_same": 133}, {"asin": "B01MQWFGKG", "sku": "CR-0655F", "parent": "B01MQWFGKG", "total_rev": 38955.82, "ad_sales": 25520.2, "imps": 1321079, "clicks": 4105, "cost": 3204.96, "units": 232, "units_same": 232}, {"asin": "B01JRTZVVM", "sku": "CRP-P0609S", "parent": "B0CZQC978W", "total_rev": 30725.68, "ad_sales": 25422.88, "imps": 1182721, "clicks": 3158, "cost": 2815.96, "units": 125, "units_same": 125}, {"asin": "B082QV3J6K", "sku": "CRP-PK1001S", "parent": "B083JMJXDN", "total_rev": 22462.48, "ad_sales": 30522.55, "imps": 3101165, "clicks": 4016, "cost": 2578.76, "units": 167, "units_same": 167}, {"asin": "B0FXNXR46R", "sku": "CRP-PHTR0609FS", "parent": "B0FXNXR46R", "total_rev": 15069.24, "ad_sales": 12245.29, "imps": 1726629, "clicks": 2224, "cost": 2505.77, "units": 31, "units_same": 31}, {"asin": "B08WFNV82W", "sku": "CR-0675FW", "parent": "B0CLWNG1VG", "total_rev": 72179.41, "ad_sales": 14511.91, "imps": 245543, "clicks": 1773, "cost": 1689.29, "units": 130, "units_same": 130}, {"asin": "B00XQEM2BM", "sku": "CRP-P1009SW", "parent": "B0CZQC978W", "total_rev": 54166.28, "ad_sales": 25463.78, "imps": 659774, "clicks": 2334, "cost": 1679.37, "units": 130, "units_same": 130}, {"asin": "B00XQEM2E4", "sku": "CRP-P1009SB", "parent": "B0CZQC978W", "total_rev": 48978.3, "ad_sales": 26228.99, "imps": 791981, "clicks": 3074, "cost": 1646.78, "units": 146, "units_same": 146}, {"asin": "B0BBP8X8GG", "sku": "CRP-JHR0609F", "parent": "B0BBQ6879P", "total_rev": 16045.15, "ad_sales": 16312.68, "imps": 565046, "clicks": 1927, "cost": 1359.36, "units": 56, "units_same": 56}, {"asin": "B087H24T6G", "sku": "CRP-RT0609FB", "parent": "B0FT61ZBMN", "total_rev": 15464.59, "ad_sales": 17751.61, "imps": 762679, "clicks": 1777, "cost": 1217.76, "units": 77, "units_same": 77}, {"asin": "B0BBPPLBWB", "sku": "B0BBPPLBWB", "parent": "B0BBQ6879P", "total_rev": 27579.26, "ad_sales": 10690.68, "imps": 434664, "clicks": 1587, "cost": 1210.5, "units": 40, "units_same": 40}, {"asin": "B072NFGLSV", "sku": "CRP-EHSS0309F", "parent": "B072NFGLSV", "total_rev": 6319.83, "ad_sales": 11718.49, "imps": 736994, "clicks": 1557, "cost": 1097.64, "units": 42, "units_same": 42}, {"asin": "B0CHG3HVJX", "sku": "B0CHG3HVJX", "parent": "B0CHG3HVJX", "total_rev": 5189.58, "ad_sales": 5025.04, "imps": 529874, "clicks": 1276, "cost": 930.13, "units": 47, "units_same": 47}, {"asin": "B083GBLDF3", "sku": "CR-1020F", "parent": "B0F9BGD3VV", "total_rev": 11902.75, "ad_sales": 8200.78, "imps": 519518, "clicks": 1096, "cost": 847.96, "units": 78, "units_same": 78}, {"asin": "B00CCVNX0O", "sku": "CR-0351F", "parent": "B07JCKHNBG", "total_rev": 5935.9, "ad_sales": 7725.1, "imps": 673642, "clicks": 1302, "cost": 816.59, "units": 80, "units_same": 80}, {"asin": "B09XPC3MNM", "sku": "B09XPC3MNM", "parent": "B0DMF1XLPB", "total_rev": 28464.75, "ad_sales": 14287.5, "imps": 329526, "clicks": 903, "cost": 700.53, "units": 56, "units_same": 56}, {"asin": "B0BWGSQ7Q8", "sku": "CF-AC1410WH", "parent": "B0BWGSQ7Q8", "total_rev": 953.06, "ad_sales": 630.29, "imps": 149695, "clicks": 460, "cost": 677.98, "units": 6, "units_same": 6}, {"asin": "B0721ZMW8K", "sku": "CRP-DHSR0609FD", "parent": "B0721ZMW8K", "total_rev": 5592.86, "ad_sales": 4234.65, "imps": 696581, "clicks": 894, "cost": 619.65, "units": 15, "units_same": 15}, {"asin": "B0B7P646FD", "sku": "CRP-ST0609FG", "parent": "B0BKM63P4F", "total_rev": 23052.68, "ad_sales": 13334.81, "imps": 294049, "clicks": 844, "cost": 615.44, "units": 62, "units_same": 62}, {"asin": "B00D2CL37W", "sku": "CR-0631F", "parent": "B0DM2R4CXH", "total_rev": 13265.2, "ad_sales": 9359.14, "imps": 190754, "clicks": 1695, "cost": 575.3, "units": 86, "units_same": 86}, {"asin": "B0B7Q6DF32", "sku": "CRP-ST1009FG", "parent": "B0BKM63P4F", "total_rev": 13337.33, "ad_sales": 4721.07, "imps": 215365, "clicks": 616, "cost": 549.08, "units": 21, "units_same": 21}, {"asin": "B00NUB6ARI", "sku": "CRP-CHSS1009FN", "parent": "B00NUB6ARI", "total_rev": 5979.49, "ad_sales": 3774.44, "imps": 228619, "clicks": 754, "cost": 522.77, "units": 17, "units_same": 17}, {"asin": "B0C363Y7HX", "sku": "CR-0633F", "parent": "B0DM2R4CXH", "total_rev": 9481.9, "ad_sales": 3642.25, "imps": 151365, "clicks": 737, "cost": 517.65, "units": 38, "units_same": 38}, {"asin": "B087H9ZVKD", "sku": "B087H9ZVKD", "parent": "B0FT61ZBMN", "total_rev": 8099.73, "ad_sales": 13209.75, "imps": 223512, "clicks": 795, "cost": 494.08, "units": 58, "units_same": 58}, {"asin": "B0CQTTC1VG", "sku": "CR-3055", "parent": "B0CQTTC1VG", "total_rev": 12935.75, "ad_sales": 7915.43, "imps": 113688, "clicks": 489, "cost": 377.28, "units": 28, "units_same": 28}, {"asin": "B0991JHP9G", "sku": "B0991JHP9G", "parent": "B0991JHP9G", "total_rev": 2544.62, "ad_sales": 489.96, "imps": 227164, "clicks": 625, "cost": 357.39, "units": 4, "units_same": 4}, {"asin": "B0BHMW3BQB", "sku": "CRP-ST1009FW", "parent": "B0BKM63P4F", "total_rev": 24889.21, "ad_sales": 4861.37, "imps": 145730, "clicks": 488, "cost": 321.1, "units": 24, "units_same": 24}, {"asin": "B08F25FVY6", "sku": "CRP-LHTR1009FW", "parent": "B0DMF1XLPB", "total_rev": 22233.06, "ad_sales": 10196.54, "imps": 140203, "clicks": 463, "cost": 292.06, "units": 31, "units_same": 31}, {"asin": "B0787GV5KB", "sku": "B0787GV5KB", "parent": "B0787GV5KB", "total_rev": 519.99, "ad_sales": 4571.62, "imps": 223040, "clicks": 470, "cost": 269.63, "units": 16, "units_same": 16}, {"asin": "B071H1FXFC", "sku": "B071H1FXFC", "parent": "B071H1FXFC", "total_rev": 3107.21, "ad_sales": 5170.74, "imps": 147926, "clicks": 609, "cost": 254.95, "units": 21, "units_same": 21}, {"asin": "B0DJG9XZ1V", "sku": "CCM-AK011B", "parent": "B0DJG9XZ1V", "total_rev": 1826.54, "ad_sales": 430.8, "imps": 65331, "clicks": 401, "cost": 242.54, "units": 8, "units_same": 8}, {"asin": "B01LYLW8P6", "sku": "CR-0671V", "parent": "B01LYLW8P6", "total_rev": 3515.55, "ad_sales": 779.63, "imps": 46043, "clicks": 207, "cost": 191.25, "units": 10, "units_same": 10}, {"asin": "B0GJJDG93W", "sku": "CR-HA0810FW", "parent": "B0GJHNV6VF", "total_rev": 2239.93, "ad_sales": 158.82, "imps": 113429, "clicks": 215, "cost": 175.38, "units": 2, "units_same": 2}, {"asin": "B00NJ12KAU", "sku": "CRP-BHSS0609F", "parent": "B00NJ12KAU", "total_rev": 3597.59, "ad_sales": 4534.68, "imps": 198583, "clicks": 295, "cost": 155.92, "units": 16, "units_same": 16}, {"asin": "B0842DDJL4", "sku": "CR-0810F", "parent": "B0F9BGD3VV", "total_rev": 4746.6, "ad_sales": 556.69, "imps": 42955, "clicks": 145, "cost": 152.81, "units": 5, "units_same": 5}, {"asin": "B0D7GH3KTS", "sku": "CF-ECL1010WH", "parent": "B0D7GH3KTS", "total_rev": 600.06, "ad_sales": 445.37, "imps": 31779, "clicks": 162, "cost": 145.73, "units": 3, "units_same": 3}, {"asin": "B0FXNYNHMX", "sku": "CRP-OHTR0609FW", "parent": "B0FXNYNHMX", "total_rev": 13126.84, "ad_sales": 4410.46, "imps": 24960, "clicks": 194, "cost": 80.88, "units": 10, "units_same": 10}, {"asin": "B0GJGDC36Z", "sku": "CR-HA0810FG", "parent": "B0GJHNV6VF", "total_rev": 1279.96, "ad_sales": 746.89, "imps": 113971, "clicks": 105, "cost": 80.23, "units": 4, "units_same": 4}, {"asin": "B00PGBUK0I", "sku": "B00PGBUK0I", "parent": "B00PGBUK0I", "total_rev": 1767.1, "ad_sales": 622.52, "imps": 34447, "clicks": 157, "cost": 78.14, "units": 42, "units_same": 42}, {"asin": "B072NFGLSV", "sku": "CRP-EHSS0309F", "parent": "B072NFGLSV", "total_rev": 6319.83, "ad_sales": 119.99, "imps": 6183, "clicks": 52, "cost": 73.04, "units": 1, "units_same": 1}, {"asin": "B0D5GJGCXN", "sku": "CVC-A1410NW", "parent": "B0D5GJGCXN", "total_rev": 667.34, "ad_sales": 505.21, "imps": 8023, "clicks": 82, "cost": 62.46, "units": 3, "units_same": 3}, {"asin": "B00PGC9R42", "sku": "B00PGC9R42", "parent": "B00PGC9R42", "total_rev": 2428.67, "ad_sales": 478.72, "imps": 13479, "clicks": 110, "cost": 44.03, "units": 31, "units_same": 31}, {"asin": "B075R7VL2Z", "sku": "CMC-QSB501S", "parent": "B0813XN5P9", "total_rev": 3189.52, "ad_sales": 0.0, "imps": 10550, "clicks": 53, "cost": 42.99, "units": 0, "units_same": 0}, {"asin": "B0BYRFF57N", "sku": "B0BYRFF57N", "parent": "B0BYRFF57N", "total_rev": 172.78, "ad_sales": 0.0, "imps": 15739, "clicks": 61, "cost": 39.02, "units": 0, "units_same": 0}, {"asin": "B0C125Y46W", "sku": "B0C125Y46W", "parent": "B0C125Y46W", "total_rev": 1338.77, "ad_sales": 219.66, "imps": 4656, "clicks": 178, "cost": 35.4, "units": 2, "units_same": 2}, {"asin": "B09NMSXPB2", "sku": "CAC-K1910FW", "parent": "B0DNS13VYB", "total_rev": 1704.45, "ad_sales": 196.51, "imps": 2233, "clicks": 47, "cost": 31.99, "units": 2, "units_same": 2}, {"asin": "B0F51W2R91", "sku": "CR-0661F", "parent": "B0F51W2R91", "total_rev": 99.99, "ad_sales": 253.1, "imps": 4402, "clicks": 54, "cost": 29.38, "units": 3, "units_same": 3}, {"asin": "B0CYNVF15J", "sku": "CR-1095", "parent": "B0CYNVF15J", "total_rev": 7875.83, "ad_sales": 0.0, "imps": 5700, "clicks": 20, "cost": 22.73, "units": 0, "units_same": 0}, {"asin": "B09GK4HHSV", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 12207, "clicks": 18, "cost": 17.02, "units": 0, "units_same": 0}, {"asin": "B08ZH4JJHM", "sku": "CAC-I0510FW", "parent": "B08P2GTCGC", "total_rev": 1889.08, "ad_sales": 208.5, "imps": 8771, "clicks": 30, "cost": 16.54, "units": 3, "units_same": 3}, {"asin": "B071H1FXFC", "sku": "B071H1FXFC", "parent": "B071H1FXFC", "total_rev": 3107.21, "ad_sales": 0.0, "imps": 9033, "clicks": 22, "cost": 16.11, "units": 0, "units_same": 0}, {"asin": "B08CBKKL9Z", "sku": "B08CBKKL9Z", "parent": "B08CBKKL9Z", "total_rev": 0.0, "ad_sales": 0.0, "imps": 1945, "clicks": 10, "cost": 12.02, "units": 0, "units_same": 0}, {"asin": "B0C91WFFWQ", "sku": "B0C91WFFWQ", "parent": "B0C91WFFWQ", "total_rev": 3099.69, "ad_sales": 36.19, "imps": 3408, "clicks": 47, "cost": 8.11, "units": 1, "units_same": 1}, {"asin": "B09M7MSWSB", "sku": "B09M7MSWSB", "parent": "B0DYLBK7CK", "total_rev": 0.0, "ad_sales": 0.0, "imps": 1814, "clicks": 5, "cost": 3.81, "units": 0, "units_same": 0}, {"asin": "B07LFPK4GD", "sku": "B07LFPK4GD", "parent": "B07LFPK4GD", "total_rev": 196.71, "ad_sales": 70.92, "imps": 704, "clicks": 17, "cost": 3.78, "units": 2, "units_same": 2}, {"asin": "B0BLJ7NCQL", "sku": "B0BLJ7NCQL", "parent": "B0BLJ7NCQL", "total_rev": 499.91, "ad_sales": 499.91, "imps": 149, "clicks": 4, "cost": 2.82, "units": 1, "units_same": 1}, {"asin": "B0BFD57VRL", "sku": "B0BFD57VRL", "parent": "B0BFD57VRL", "total_rev": 1679.76, "ad_sales": 69.99, "imps": 129, "clicks": 4, "cost": 2.38, "units": 1, "units_same": 1}, {"asin": "B0BZGTKLDX", "sku": "B0BZGTKLDX", "parent": "B0DNM1VMYB", "total_rev": 492.63, "ad_sales": 0.0, "imps": 1996, "clicks": 2, "cost": 1.36, "units": 0, "units_same": 0}, {"asin": "B09KT5H27B", "sku": "B09KT5H27B", "parent": "B09KT5H27B", "total_rev": 2026.32, "ad_sales": 0.0, "imps": 413, "clicks": 2, "cost": 0.81, "units": 0, "units_same": 0}, {"asin": "B0BF8V1THG", "sku": "B0BF8V1THG", "parent": "B0DM857MD2", "total_rev": 959.88, "ad_sales": 30.0, "imps": 54, "clicks": 1, "cost": 0.45, "units": 1, "units_same": 1}, {"asin": "B001OVK6T4", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B001POJHU4", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B001POP0OG", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B006WCYNEO", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B0078OMNN8", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 1, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B0078T462Y", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B0078TUBR8", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B007D5J6AK", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B00E4XYQNG", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 1, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B00EZZ5KBU", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 2, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B00GM6SILE", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B00HUWDKWG", "sku": "B00HUWDKWG", "parent": "B00HUWDKWG", "total_rev": 339.32, "ad_sales": 0.0, "imps": 2, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B00KXCF4JC", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B00WTJNWWS", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B00XB33G3Q", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B010W5C8KW", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B0139QAKKG", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B0172OJAIO", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B019486ADO", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B019DAWQ1I", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B01C2TT5L6", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B01JRTZVJE", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B01LWMBPZK", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B01LXAWXUF", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B01LXM1T5U", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B01LXWV54K", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B01LY9HQIG", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B01LZ7L9RY", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B01LZ94ETX", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B01LZKYTW6", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B01LZVO3F3", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B01LZWPUUW", "sku": "B01LZWPUUW", "parent": "B01LZWPUUW", "total_rev": 0.0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B01M0VCPL5", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B01M1I3609", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B06XTJZJQW", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B06XYPY836", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B071KM9XTN", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B071KMD3GY", "sku": "B071KMD3GY", "parent": "B071KMD3GY", "total_rev": 0.0, "ad_sales": 0.0, "imps": 229, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B071KMH9YQ", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B072NFM485", "sku": "B072NFM485", "parent": "B072NFM485", "total_rev": 0.0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B0751VYZB4", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B0786XV8Q6", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B0787NR6PV", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B07GDGTMJ6", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B07L8NY2HX", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B07L8PNYVB", "sku": "B07L8PNYVB", "parent": "B07MY348TW", "total_rev": 0.0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B07LFQD7RH", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B07LFQPJ8B", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B07LFRV9MK", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B07NJSBSQ3", "sku": "B07NJSBSQ3", "parent": "B0813XN5P9", "total_rev": 0.0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B07SVSQCZ1", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B07ZQSCRSN", "sku": "B07ZQSCRSN", "parent": "B08MR2FSQQ", "total_rev": 0.0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B0891PDG9N", "sku": "CAC-I0510FW", "parent": "B08P2GTCGC", "total_rev": 0.0, "ad_sales": 0.0, "imps": 1, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B08DP4TGNN", "sku": "CRP-LHTR0609FW", "parent": "B0DMF1XLPB", "total_rev": 44390.09, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B08F25FVY6", "sku": "CRP-LHTR1009FW", "parent": "B0DMF1XLPB", "total_rev": 22233.06, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B08H3HGY6Y", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B08H3HGY6Y", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B08H4TZQ1N", "sku": "B08H4TZQ1N", "parent": "B08H4TZQ1N", "total_rev": 0.0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B08H55TNSQ", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B08HP1HCQG", "sku": "B08HP1HCQG", "parent": "B08HP1HCQG", "total_rev": 0.0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B08TQX6FSS", "sku": "CBM-AAB101S", "parent": "B08TQX6FSS", "total_rev": 4406.74, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B091JDT21Q", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B09BG767CZ", "sku": "B09BG767CZ", "parent": "B09BG767CZ", "total_rev": 0.0, "ad_sales": 0.0, "imps": 43, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B09KBG7Z2R", "sku": "CAC-AB0610FI", "parent": "B0DM857MD2", "total_rev": 0.0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B09SVVSFK7", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B0B8GGDRTC", "sku": "CAC-R1510FW", "parent": "B0DNM1VMYB", "total_rev": 0.0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B0B8GGDRTC", "sku": "CAC-R1510FW", "parent": "B0DNM1VMYB", "total_rev": 0.0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B0BFQ3NRRK", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B0BQKPK1G7", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B0BQKWQBY8", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B0C5MKLG27", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B0CWR6GKQN", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B0DG7VT7KJ", "sku": "CK-G170BS", "parent": "B0DG7VT7KJ", "total_rev": 5767.1, "ad_sales": 0.0, "imps": 11, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B0DL7SYPVW", "sku": "B0DL7SYPVW", "parent": "B0DL7SYPVW", "total_rev": 51.51, "ad_sales": 69.99, "imps": 9, "clicks": 0, "cost": 0.0, "units": 1, "units_same": 1}, {"asin": "B0DXQQXCBK", "sku": "COP-B2810HGB", "parent": "B0DYD8NNZV", "total_rev": 273.78, "ad_sales": 0.0, "imps": 1, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B0DXR672QZ", "sku": "CFP-B2810HGB", "parent": "B0DYD8NNZV", "total_rev": 101.14, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B0DYKWV9HW", "sku": "CCM-BD011B", "parent": "B0DYKWV9HW", "total_rev": 402.98, "ad_sales": 0.0, "imps": 51, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B0DZQHG4NL", "sku": "", "parent": "", "total_rev": 0, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B0FPYDZT52", "sku": "CR-0601C", "parent": "B0G6GTB3LQ", "total_rev": 10269.96, "ad_sales": 0.0, "imps": 52, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}, {"asin": "B0G5TQS5R8", "sku": "CR-0301C", "parent": "B0G6GTB3LQ", "total_rev": 16533.06, "ad_sales": 0.0, "imps": 0, "clicks": 0, "cost": 0.0, "units": 0, "units_same": 0}], "campaigns": [{"name": "SP | RICE COOKERS | KW | NON-BRAND | \"RICE COOKER\" 4/6/26", "type": "SP", "targeting": "MANUAL", "budget": 1200.0, "spend": 30494.15, "sales": 217350.29, "imps": 6643500, "clicks": 26574, "units": 1976, "units_same": 1976}, {"name": "SP | CATALOG | AUTO | NON-BRAND | CATCH-ALL 4/6/26", "type": "SP", "targeting": "AUTOMATIC", "budget": 600.0, "spend": 15366.47, "sales": 207764.06, "imps": 7336451, "clicks": 22743, "units": 1539, "units_same": 1539}, {"name": "SP | RICE COOKERS | PT | COMP | ZOJIRUSHI 4/6/26", "type": "SP", "targeting": "MANUAL", "budget": 500.0, "spend": 6826.45, "sales": 68644.66, "imps": 1607826, "clicks": 7396, "units": 515, "units_same": 515}, {"name": "SP | RICE COOKERS | PT | COMP | TOSHIBA 4/6/26", "type": "SP", "targeting": "MANUAL", "budget": 200.0, "spend": 5684.58, "sales": 39565.23, "imps": 678024, "clicks": 5492, "units": 360, "units_same": 360}, {"name": "SP | B08DP4TGNN | KW | NON-BRAND 3/26/26", "type": "SP", "targeting": "MANUAL", "budget": 300.0, "spend": 3410.33, "sales": 17942.24, "imps": 724500, "clicks": 2898, "units": 56, "units_same": 56}, {"name": "SP | B00U1XN4L8 | AUTO | NON-BRAND 4/6/26", "type": "SP", "targeting": "AUTOMATIC", "budget": 400.0, "spend": 3121.25, "sales": 26940.57, "imps": 516578, "clicks": 1963, "units": 92, "units_same": 92}, {"name": "SP | RICE COOKERS | KW | NON-BRAND | \"RICE COOKER SMALL\" 3/2", "type": "SP", "targeting": "MANUAL", "budget": 100.0, "spend": 2726.58, "sales": 18906.65, "imps": 788947, "clicks": 2998, "units": 197, "units_same": 197}, {"name": "SP | B01MQWFGKG | KW | NON-BRAND | \"RICE COOKER\" 4/6/26", "type": "SP", "targeting": "MANUAL", "budget": 100.0, "spend": 2528.29, "sales": 16796.6, "imps": 1065000, "clicks": 2982, "units": 155, "units_same": 155}, {"name": "SB | RICE COOKERS | KW | NON-BRAND | \"RICE COOKER\" 4/6/26", "type": "SB", "targeting": "MANUAL", "budget": 500.0, "spend": 2322.83, "sales": 17751.75, "imps": 983846, "clicks": 2558, "units": 149, "units_same": 149}, {"name": "SP | B0FXNXR46R | AUTO | NON-BRAND 4/6/26", "type": "SP", "targeting": "AUTOMATIC", "budget": 300.0, "spend": 2234.4, "sales": 8762.75, "imps": 1651666, "clicks": 1982, "units": 23, "units_same": 23}, {"name": "SP | RICE COOKERS | KW | NON-BRAND | \"RICE COOKER 6 CUP\" 4/6", "type": "SP", "targeting": "MANUAL", "budget": 300.0, "spend": 2161.51, "sales": 18009.23, "imps": 899117, "clicks": 3057, "units": 193, "units_same": 193}, {"name": "SP | B01JRTZVVM | AUTO | NON-BRAND 3/26/26", "type": "SP", "targeting": "AUTOMATIC", "budget": 500.0, "spend": 1883.28, "sales": 11152.26, "imps": 630645, "clicks": 1955, "units": 52, "units_same": 52}, {"name": "SP | B08DP4TGNN | AUTO | NON-BRAND 4/6/26", "type": "SP", "targeting": "AUTOMATIC", "budget": 400.0, "spend": 1728.18, "sales": 9031.62, "imps": 413846, "clicks": 1614, "units": 26, "units_same": 26}, {"name": "SP | B0B44XTV71 | AUTO | NON-BRAND 2/5/26", "type": "SP", "targeting": "AUTOMATIC", "budget": 150.0, "spend": 1695.59, "sales": 16837.03, "imps": 778333, "clicks": 2335, "units": 82, "units_same": 82}, {"name": "SP | TWIN PRESSURE RICE COOKERS | KW | NON-BRAND 2/5/26", "type": "SP", "targeting": "MANUAL", "budget": 150.0, "spend": 1694.07, "sales": 12694.87, "imps": 429736, "clicks": 1633, "units": 64, "units_same": 64}, {"name": "SB | RICE COOKERS | KW | BRANDED", "type": "SB", "targeting": "MANUAL", "budget": 50.0, "spend": 1499.04, "sales": 33227.42, "imps": 281724, "clicks": 2451, "units": 242, "units_same": 242}, {"name": "SP | RICE COOKERS | KW | COMP | CUCHEN 3/26/26", "type": "SP", "targeting": "MANUAL", "budget": 100.0, "spend": 1089.81, "sales": 9542.88, "imps": 191250, "clicks": 1071, "units": 47, "units_same": 47}, {"name": "SP | CATALOG | AUTO | BRANDED | CATCH-ALL 3/6/26", "type": "SP", "targeting": "AUTOMATIC", "budget": 75.0, "spend": 1089.71, "sales": 75554.96, "imps": 895072, "clicks": 6176, "units": 560, "units_same": 560}, {"name": "SP | B082QV3J6K | AUTO | NON-BRAND 2/17/26", "type": "SP", "targeting": "AUTOMATIC", "budget": 50.0, "spend": 893.83, "sales": 7044.95, "imps": 1963750, "clicks": 1571, "units": 35, "units_same": 35}, {"name": "SP | RICE COOKERS | KW | BRANDED | INDUCTION", "type": "SP", "targeting": "MANUAL", "budget": 50.0, "spend": 846.17, "sales": 37592.13, "imps": 70383, "clicks": 2386, "units": 118, "units_same": 118}, {"name": "SP | RICE COOKERS | KW | BRANDED | PRESSURE", "type": "SP", "targeting": "MANUAL", "budget": 35.0, "spend": 642.67, "sales": 58254.61, "imps": 299714, "clicks": 3147, "units": 283, "units_same": 283}, {"name": "SP | B0BBP8X8GG | AUTO | NON-BRAND 2/17/26", "type": "SP", "targeting": "AUTOMATIC", "budget": 100.0, "spend": 621.71, "sales": 4635.49, "imps": 216829, "clicks": 889, "units": 15, "units_same": 15}, {"name": "CF-AC1410WH_SP_MANUAL_7/17/25", "type": "SP", "targeting": "MANUAL", "budget": 20.0, "spend": 567.73, "sales": 92.63, "imps": 107586, "clicks": 312, "units": 1, "units_same": 1}, {"name": "B01JRTZVVM SP MANUAL RICE COOKER", "type": "SP", "targeting": "MANUAL", "budget": 500.0, "spend": 440.98, "sales": 1551.82, "imps": 295000, "clicks": 472, "units": 9, "units_same": 9}, {"name": "SP | B0991JHP9G | MANUAL | NON-BRAND", "type": "SP", "targeting": "MANUAL", "budget": 100.0, "spend": 356.58, "sales": 489.96, "imps": 230740, "clicks": 623, "units": 4, "units_same": 4}, {"name": "SP | RICE COOKERS | PT | COMP | CUCHEN 2 3/26/26", "type": "SP", "targeting": "MANUAL", "budget": 100.0, "spend": 327.84, "sales": 3105.49, "imps": 28720, "clicks": 247, "units": 11, "units_same": 11}, {"name": "SP | B0721ZMW8K | AUTO | NON-BRAND 2/5/26", "type": "SP", "targeting": "AUTOMATIC", "budget": 50.0, "spend": 286.82, "sales": 1336.64, "imps": 449000, "clicks": 449, "units": 3, "units_same": 3}, {"name": "SP | B0DJG9XZ1V | KW | BRANDED", "type": "SP", "targeting": "MANUAL", "budget": 20.0, "spend": 237.15, "sales": 376.95, "imps": 64482, "clicks": 374, "units": 7, "units_same": 7}, {"name": "SP | B00CCVNX0O | AUTO | NON-BRAND 1/23/26", "type": "SP", "targeting": "AUTOMATIC", "budget": 20.0, "spend": 196.47, "sales": 429.96, "imps": 203333, "clicks": 427, "units": 4, "units_same": 4}, {"name": "SP | B072NFGLSV | AUTO | NON-BRAND", "type": "SP", "targeting": "AUTOMATIC", "budget": 50.0, "spend": 175.52, "sales": 1238.3, "imps": 247142, "clicks": 346, "units": 4, "units_same": 4}, {"name": "B0FXNXR46R SP MANUAL RICE COOKER", "type": "SP", "targeting": "MANUAL", "budget": 500.0, "spend": 174.25, "sales": 1199.98, "imps": 72222, "clicks": 130, "units": 2, "units_same": 2}, {"name": "CF-ECL1010WH_SP_AUTO", "type": "SP", "targeting": "AUTOMATIC", "budget": 20.0, "spend": 119.91, "sales": 445.37, "imps": 28695, "clicks": 132, "units": 3, "units_same": 3}, {"name": "SP | B0GJJDG93W | AUTO | NON-BRAND 2/19/26", "type": "SP", "targeting": "AUTOMATIC", "budget": 100.0, "spend": 115.66, "sales": 70.83, "imps": 84705, "clicks": 144, "units": 1, "units_same": 1}, {"name": "SP | B0BHMW3BQB | AUTO | NON-BRAND 2/17/26", "type": "SP", "targeting": "AUTOMATIC", "budget": 35.0, "spend": 78.55, "sales": 0.0, "imps": 42142, "clicks": 118, "units": 0, "units_same": 0}, {"name": "SP | B00XQEM2E4 | KW | NON-BRAND | \"RICE COOKER\" 3/6/26", "type": "SP", "targeting": "MANUAL", "budget": 200.0, "spend": 54.07, "sales": 0.0, "imps": 28400, "clicks": 71, "units": 0, "units_same": 0}, {"name": "SP | RICE COOKERS | PT | COMP | COMFEE", "type": "SP", "targeting": "MANUAL", "budget": 50.0, "spend": 39.01, "sales": 690.8, "imps": 3658, "clicks": 45, "units": 7, "units_same": 7}, {"name": "CR-3055_SP_AUTO_NONBRANDED", "type": "SP", "targeting": "AUTOMATIC", "budget": 20.0, "spend": 18.55, "sales": 0.0, "imps": 7192, "clicks": 41, "units": 0, "units_same": 0}, {"name": "SP | RICE COOKERS | PT | COMP | CUCHEN", "type": "SP", "targeting": "MANUAL", "budget": 10.0, "spend": 18.18, "sales": 0.0, "imps": 2452, "clicks": 13, "units": 0, "units_same": 0}, {"name": "CRP-P0609S_P1001S_SP_Manual_RiceCooker 2/17/26", "type": "SP", "targeting": "MANUAL", "budget": 75.0, "spend": 11.65, "sales": 0.0, "imps": 967, "clicks": 12, "units": 0, "units_same": 0}]};
+
+// ============= STATE =============
+const state = {
+  view: localStorage.getItem('cuckoo_view') || 'parent',
+  period: localStorage.getItem('cuckoo_period') || 'pp',
+  expanded: new Set(),
+  sorts: { sales: {col:'rev',dir:'desc'}, ads: {col:'total_rev',dir:'desc'}, camp: {col:'spend',dir:'desc'}, inv: {col:'rev',dir:'desc'} },
+  filters: { sales:'', ads:'', camp:'', inv:'' }
+};
+
+// KPI comparison data from Notes + Compare sheet
+const KPI_DATA = {
+  total_sales: { current: 1476885, ly: 1402085, yoy_pct: 5.33, pp: 1731337, mom_pct: -14.70 },
+  ad_sales: { current: 894052, ly: 825571, yoy_pct: 8.30, pp: 1080052, mom_pct: -17.22 },
+  ad_spend: { current: 93780, ly: 108539, yoy_pct: -13.58, pp: 111512, mom_pct: -15.90 },
+  acos: { current: 10.49, ly: 13.15, yoy_pct: -20.23, pp: 10.32, mom_pct: 1.65 },
+  tacos: { current: 6.35, ly: 7.74, yoy_pct: -17.96, pp: 6.43, mom_pct: -1.24 }
+};
+
+const INV_DATA = {"B0B5B3QBV1": {"oh": 538, "ib": 2851, "us": 6, "uf": 70}, "B00XQEM2E4": {"oh": 144, "ib": 145, "us": 0, "uf": 1}, "B01MQWFGKG": {"oh": 980, "ib": 37, "us": 2, "uf": 7}, "B0B4MYBLZQ": {"oh": 3445, "ib": 478, "us": 5, "uf": 10}, "B0831RL6XK": {"oh": 302, "ib": 660, "us": 4, "uf": 93}, "B0BBP8X8GG": {"oh": 268, "ib": 5, "us": 0, "uf": 0}, "B0BHMW3BQB": {"oh": 412, "ib": 30, "us": 0, "uf": 0}, "B082QV3J6K": {"oh": 709, "ib": 12, "us": 1, "uf": 3}, "B0B44XTV71": {"oh": 393, "ib": 449, "us": 2, "uf": 50}, "B0B7P646FD": {"oh": 767, "ib": 0, "us": 1, "uf": 2}, "B08WFNV82W": {"oh": 5598, "ib": 2, "us": 8, "uf": 9}, "B00U1XN4L8": {"oh": 169, "ib": 87, "us": 0, "uf": 7}, "B0B7Q6DF32": {"oh": 263, "ib": 0, "us": 0, "uf": 0}, "B0GJJDG93W": {"oh": 390, "ib": 0, "us": 0, "uf": 0}, "B09XPC3MNM": {"oh": 302, "ib": 0, "us": 4, "uf": 3}, "B08F25FVY6": {"oh": 205, "ib": 16, "us": 1, "uf": 2}, "B00XQEM2BM": {"oh": 69, "ib": 170, "us": 0, "uf": 14}, "B0G5TQS5R8": {"oh": 3129, "ib": 3, "us": 0, "uf": 8}, "B0CQTTC1VG": {"oh": 49, "ib": 13, "us": 0, "uf": 1}, "B0C363Y7HX": {"oh": 988, "ib": 1, "us": 1, "uf": 6}, "B083GBLDF3": {"oh": 200, "ib": 9, "us": 1, "uf": 4}, "B09NMSXPB2": {"oh": 32, "ib": 0, "us": 0, "uf": 0}, "B0GJGDC36Z": {"oh": 392, "ib": 0, "us": 0, "uf": 0}, "B0GXBYGJ6M": {"oh": 11, "ib": 400, "us": 0, "uf": 0}, "B08TQX6FSS": {"oh": 237, "ib": 0, "us": 1, "uf": 0}, "B01LYLW8P6": {"oh": 131, "ib": 31, "us": 3, "uf": 1}, "B0GPGXCYBW": {"oh": 159, "ib": 0, "us": 0, "uf": 0}, "B0991JHP9G": {"oh": 11, "ib": 45, "us": 0, "uf": 0}, "B0BFD57VRL": {"oh": 38, "ib": 3, "us": 3, "uf": 0}, "B0GPHBR65G": {"oh": 217, "ib": 0, "us": 0, "uf": 0}, "B072NFGLSV": {"oh": 85, "ib": 1, "us": 0, "uf": 1}, "B0BBPPLBWB": {"oh": 66, "ib": 5, "us": 0, "uf": 2}, "B08DP4TGNN": {"oh": 657, "ib": 0, "us": 1, "uf": 0}, "B0FPYDZT52": {"oh": 2403, "ib": 0, "us": 1, "uf": 6}, "B0842DDJL4": {"oh": 207, "ib": 1, "us": 1, "uf": 2}, "B0BWGSQ7Q8": {"oh": 0, "ib": 0, "us": 0, "uf": 1}, "B0CKWGX2J6": {"oh": 3056, "ib": 0, "us": 0, "uf": 11}, "B09KT5H27B": {"oh": 1, "ib": 0, "us": 0, "uf": 0}, "B01JRTZVVM": {"oh": 773, "ib": 3, "us": 0, "uf": 3}, "B00PGBUK0I": {"oh": 323, "ib": 30, "us": 6, "uf": 2}, "B0FXNYNHMX": {"oh": 157, "ib": 0, "us": 0, "uf": 0}, "B00D2CL37W": {"oh": 665, "ib": 1, "us": 2, "uf": 2}, "B00NUB6ARI": {"oh": 38, "ib": 0, "us": 0, "uf": 0}, "B0787GV5KB": {"oh": 1, "ib": 0, "us": 0, "uf": 0}, "B08ZH4JJHM": {"oh": 64, "ib": 1, "us": 0, "uf": 0}, "B075R7VL2Z": {"oh": 76, "ib": 1, "us": 1, "uf": 0}, "B0BF8V1THG": {"oh": 11, "ib": 41, "us": 0, "uf": 5}, "B00CCVNX0O": {"oh": 108, "ib": 6, "us": 0, "uf": 1}, "B00HUWDKWG": {"oh": 75, "ib": 30, "us": 0, "uf": 0}, "B07LFPK4GD": {"oh": 0, "ib": 0, "us": 0, "uf": 0}, "B0BYRFF57N": {"oh": 0, "ib": 0, "us": 0, "uf": 0}, "B0DJG9XZ1V": {"oh": 123, "ib": 76, "us": 3, "uf": 0}, "B0CYNVF15J": {"oh": 603, "ib": 0, "us": 0, "uf": 2}, "B071H1FXFC": {"oh": 12, "ib": 0, "us": 0, "uf": 1}, "B01LZ94ETX": {"oh": 1, "ib": 0, "us": 0, "uf": 0}, "B0C91WFFWQ": {"oh": 564, "ib": 0, "us": 2, "uf": 0}, "B0FXNXR46R": {"oh": 302, "ib": 0, "us": 0, "uf": 1}, "B0DYKWV9HW": {"oh": 169, "ib": 0, "us": 0, "uf": 0}, "B0DG7VT7KJ": {"oh": 695, "ib": 0, "us": 0, "uf": 7}, "B0F51W2R91": {"oh": 0, "ib": 0, "us": 0, "uf": 0}, "B08HP1HCQG": {"oh": 10, "ib": 0, "us": 0, "uf": 0}, "B0786XV8Q6": {"oh": 1, "ib": 0, "us": 0, "uf": 0}, "B00WTJNWWS": {"oh": 1, "ib": 0, "us": 0, "uf": 0}, "B071KMH9YQ": {"oh": 1, "ib": 0, "us": 0, "uf": 0}, "B09KBG7Z2R": {"oh": 0, "ib": 0, "us": 0, "uf": 0}, "B09SVVSFK7": {"oh": 0, "ib": 0, "us": 1, "uf": 0}, "B0721ZMW8K": {"oh": 154, "ib": 0, "us": 0, "uf": 0}, "B07L8NY2HX": {"oh": 1, "ib": 0, "us": 0, "uf": 0}, "B0BLJ7NCQL": {"oh": 2, "ib": 0, "us": 0, "uf": 0}, "B0C125Y46W": {"oh": 137, "ib": 0, "us": 2, "uf": 0}, "B087H9ZVKD": {"oh": 304, "ib": 0, "us": 0, "uf": 1}, "B08CBKKL9Z": {"oh": 1, "ib": 0, "us": 0, "uf": 0}, "B087H24T6G": {"oh": 307, "ib": 0, "us": 2, "uf": 2}, "B0DL7SYPVW": {"oh": 7, "ib": 0, "us": 0, "uf": 0}, "B0DXR672QZ": {"oh": 23, "ib": 0, "us": 0, "uf": 0}, "B019DAWQ1I": {"oh": 1, "ib": 0, "us": 0, "uf": 0}, "B0D5GJGCXN": {"oh": 114, "ib": 0, "us": 0, "uf": 0}, "B00PGC9R42": {"oh": 3, "ib": 0, "us": 2, "uf": 3}, "B0BZGTKLDX": {"oh": 23, "ib": 0, "us": 0, "uf": 0}, "B0CHG3HVJX": {"oh": 168, "ib": 0, "us": 1, "uf": 0}, "B00NJ12KAU": {"oh": 19, "ib": 0, "us": 0, "uf": 0}, "B08H3HGY6Y": {"oh": 0, "ib": 0, "us": 0, "uf": 0}, "B0D7GH3KTS": {"oh": 38, "ib": 0, "us": 0, "uf": 0}, "B09BG767CZ": {"oh": 0, "ib": 0, "us": 0, "uf": 0}, "B0DXQQXCBK": {"oh": 121, "ib": 0, "us": 0, "uf": 0}};
+const WEEKS_IN_MONTH = 30 / 7;
+
+function renderInventory() {
+  const isParent = state.view === 'parent';
+  const salesSrc = isParent ? parentSales : RAW_DATA.sales;
+  
+  // Build inventory data merged with sales velocity
+  let invRows = [];
+  salesSrc.forEach(r => {
+    const asins = isParent ? r.children.map(c => c.asin) : [r.asin];
+    let oh = 0, ib = 0, us = 0, uf = 0;
+    asins.forEach(a => {
+      const inv = INV_DATA[a];
+      if (inv) { oh += inv.oh; ib += inv.ib; us += inv.us; uf += inv.uf; }
+    });
+    const weeklyVel = r.units / WEEKS_IN_MONTH;
+    const available = oh + ib;
+    const woc = weeklyVel > 0 ? available / weeklyVel : (available > 0 ? 999 : 0);
+    invRows.push({
+      name: isParent ? r.parent : r.sku,
+      sub: isParent ? r.skus : r.parent,
+      rev: r.rev,
+      units: r.units,
+      weeklyVel: weeklyVel,
+      oh: oh,
+      ib: ib,
+      available: available,
+      us: us,
+      uf: uf,
+      woc: woc,
+      parent: r.parent || '',
+    });
+  });
+
+  const filter = state.filters.inv ? state.filters.inv.toLowerCase() : '';
+  const filtered = filter ? invRows.filter(r => (r.name + ' ' + r.sub).toLowerCase().includes(filter)) : invRows;
+
+  const s = state.sorts.inv || {col:'rev',dir:'desc'};
+  filtered.sort((a,b) => {
+    let av = a[s.col], bv = b[s.col];
+    if (typeof av === 'string') return s.dir === 'asc' ? av.localeCompare(bv) : bv.localeCompare(av);
+    return s.dir === 'asc' ? av - bv : bv - av;
+  });
+
+  const cols = [
+    {key:'name', label:isParent?'Parent ASIN / SKUs':'SKU', right:false},
+    {key:'rev', label:'Revenue', right:true},
+    {key:'units', label:'Units Sold', right:true},
+    {key:'weeklyVel', label:'Wk Velocity', right:true},
+    {key:'oh', label:'On Hand', right:true},
+    {key:'ib', label:'Inbound', right:true},
+    {key:'available', label:'Available', right:true},
+    {key:'woc', label:'WoC', right:true},
+    {key:'uf', label:'Unfilled', right:true},
+  ];
+
+  document.getElementById('invHead').innerHTML = cols.map(c => {
+    const sortCls = s.col === c.key ? (s.dir==='asc'?'sorted-asc':'sorted-desc') : '';
+    return `<th class="${c.right?'right':''}" onclick="sortBy('inv','${c.key}')">${c.label}</th>`;
+  }).join('');
+
+  const heatWoC = v => v <= 3 ? 'heat-bad' : v <= 6 ? 'heat-ok' : v <= 12 ? 'heat-good' : '';
+
+  let totals = {rev:0,units:0,oh:0,ib:0,available:0,us:0,uf:0};
+  let rows = '';
+  filtered.forEach(r => {
+    totals.rev += r.rev; totals.units += r.units; totals.oh += r.oh; totals.ib += r.ib;
+    totals.available += r.available; totals.uf += r.uf;
+    const wocCls = heatWoC(r.woc);
+    const wocDisplay = r.woc >= 999 ? 'N/A' : r.woc.toFixed(1);
+    rows += `<tr>
+      <td><span class="name">${r.name}</span><span class="child-skus">${r.sub}</span></td>
+      <td class="right">${fmt.moneyExact(r.rev)}</td>
+      <td class="right">${r.units.toLocaleString()}</td>
+      <td class="right">${r.weeklyVel.toFixed(0)}</td>
+      <td class="right">${r.oh.toLocaleString()}</td>
+      <td class="right">${r.ib.toLocaleString()}</td>
+      <td class="right">${r.available.toLocaleString()}</td>
+      <td class="right ${wocCls}">${wocDisplay}</td>
+      <td class="right ${r.uf > 0 ? 'down' : ''}">${r.uf > 0 ? r.uf.toLocaleString() : '—'}</td>
+    </tr>`;
+  });
+
+  const totVel = totals.units / WEEKS_IN_MONTH;
+  const totWoC = totVel > 0 ? totals.available / totVel : 0;
+  document.getElementById('invBody').innerHTML = rows || '<tr><td colspan="9" class="empty-state">No matches</td></tr>';
+  document.getElementById('invFoot').innerHTML = `<tr class="total-row">
+    <td><span class="name">TOTAL</span></td>
+    <td class="right">${fmt.moneyExact(totals.rev)}</td>
+    <td class="right">${totals.units.toLocaleString()}</td>
+    <td class="right">${totVel.toFixed(0)}</td>
+    <td class="right">${totals.oh.toLocaleString()}</td>
+    <td class="right">${totals.ib.toLocaleString()}</td>
+    <td class="right">${totals.available.toLocaleString()}</td>
+    <td class="right ${heatWoC(totWoC)}">${totWoC.toFixed(1)}</td>
+    <td class="right ${totals.uf > 0 ? 'down' : ''}">${totals.uf > 0 ? totals.uf.toLocaleString() : '—'}</td>
+  </tr>`;
+}
+
+function renderKPIs() {
+  const p = state.period;
+  const kpis = [
+    {
+      label: 'Total POS Sales', hero: true,
+      value: fmt.money(KPI_DATA.total_sales.current),
+      pct: p === 'ly' ? KPI_DATA.total_sales.yoy_pct : KPI_DATA.total_sales.mom_pct,
+      sub: p === 'ly'
+        ? `vs ${fmt.money(KPI_DATA.total_sales.ly)} Apr 2025`
+        : `vs ${fmt.money(KPI_DATA.total_sales.pp)} Mar 2026`
+    },
+    {
+      label: 'Ad Sales',
+      value: fmt.money(KPI_DATA.ad_sales.current),
+      pct: p === 'ly' ? KPI_DATA.ad_sales.yoy_pct : KPI_DATA.ad_sales.mom_pct,
+      sub: `${(KPI_DATA.ad_sales.current/KPI_DATA.total_sales.current*100).toFixed(1)}% of total`
+    },
+    {
+      label: 'Ad Spend',
+      value: fmt.money(KPI_DATA.ad_spend.current),
+      pct: p === 'ly' ? KPI_DATA.ad_spend.yoy_pct : KPI_DATA.ad_spend.mom_pct,
+      sub: p === 'ly'
+        ? `vs ${fmt.money(KPI_DATA.ad_spend.ly)} Apr 2025`
+        : `vs ${fmt.money(KPI_DATA.ad_spend.pp)} Mar 2026`,
+      invertGood: false
+    },
+    {
+      label: 'ACOS',
+      value: KPI_DATA.acos.current.toFixed(2) + '%',
+      pct: p === 'ly' ? KPI_DATA.acos.yoy_pct : KPI_DATA.acos.mom_pct,
+      sub: p === 'ly'
+        ? `vs ${KPI_DATA.acos.ly.toFixed(2)}% Apr 2025`
+        : `vs ${KPI_DATA.acos.pp.toFixed(2)}% Mar 2026`,
+      invertGood: true
+    },
+    {
+      label: 'TACOS',
+      value: KPI_DATA.tacos.current.toFixed(2) + '%',
+      pct: p === 'ly' ? KPI_DATA.tacos.yoy_pct : KPI_DATA.tacos.mom_pct,
+      sub: p === 'ly'
+        ? `vs ${KPI_DATA.tacos.ly.toFixed(2)}% Apr 2025`
+        : `vs ${KPI_DATA.tacos.pp.toFixed(2)}% Mar 2026`,
+      invertGood: true
+    }
+  ];
+
+  document.getElementById('kpiStrip').innerHTML = kpis.map((k, i) => {
+    const invertGood = k.invertGood || false;
+    const isGood = invertGood ? k.pct <= 0 : k.pct >= 0;
+    // For ad spend, decrease YoY is good but increase MoM might be intentional
+    const changeCls = isGood ? 'up' : 'down';
+    const sign = k.pct >= 0 ? '+' : '';
+    const periodLabel = p === 'ly' ? 'YoY' : 'MoM';
+    return `<div class="kpi${k.hero ? ' hero' : ''}">
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-val">${k.value}</div>
+      <span class="kpi-change ${changeCls}">${sign}${k.pct.toFixed(1)}% ${periodLabel}</span>
+      <div class="kpi-sub">${k.sub}</div>
+    </div>`;
+  }).join('');
+}
+
+// Restore initial UI state
+document.querySelectorAll('.ctrl-btn[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === state.view));
+document.getElementById('periodSelect').value = state.period;
+
+// ============= HELPERS =============
+const fmt = {
+  money: v => v >= 1e6 ? '$'+(v/1e6).toFixed(2)+'M' : v >= 1000 ? '$'+(v/1000).toFixed(1)+'K' : '$'+v.toFixed(0),
+  moneyExact: v => '$'+Math.round(v).toLocaleString(),
+  num: v => v >= 1e6 ? (v/1e6).toFixed(1)+'M' : v >= 1000 ? (v/1000).toFixed(1)+'K' : v.toLocaleString(),
+  pct: v => (v*100).toFixed(1)+'%',
+  pctRaw: v => v.toFixed(2)+'%',
+  delta: v => (v >= 0 ? '+' : '') + (v >= 1000 ? '$'+(v/1000).toFixed(1)+'K' : v <= -1000 ? '-$'+(Math.abs(v)/1000).toFixed(1)+'K' : '$'+v.toFixed(0)),
+  // Inline % delta — for new SKUs (999) shows "NEW", for missing data shows "—", invertGood flips colors (e.g. returns going down is good)
+  deltaPct: (v, label='', invertGood=false) => {
+    if (v === undefined || v === null || isNaN(v)) return `<span class="delta flat">—</span>`;
+    if (v === 999) return `<span class="delta up">NEW</span>`;
+    const isUp = v >= 0;
+    const good = invertGood ? !isUp : isUp;
+    const cls = Math.abs(v) < 0.05 ? 'flat' : good ? 'up' : 'down';
+    const sign = isUp ? '+' : '';
+    return `<span class="delta ${cls}">${sign}${v.toFixed(1)}%</span>`;
+  }
+};
+const cls = (v, good=true) => `class="right ${v >= 0 === good ? 'up' : 'down'}"`;
+const heatACOS = v => v < 8 ? 'heat-good' : v < 15 ? 'heat-ok' : 'heat-bad';
+const heatTACOS = v => v < 5 ? 'heat-good' : v < 10 ? 'heat-ok' : 'heat-bad';
+const heatROAS = v => v >= 12 ? 'heat-good' : v >= 6 ? 'heat-ok' : 'heat-bad';
+const heatCVR = v => v >= 4 ? 'heat-good' : v >= 2 ? 'heat-ok' : 'heat-bad';
+
+// ============= AGGREGATION =============
+function aggregateByParent(records, isAdData=false) {
+  const groups = {};
+  records.forEach(r => {
+    const key = r.parent;
+    if (!groups[key]) groups[key] = { parent: key, children: [], _agg: {} };
+    groups[key].children.push(r);
+  });
+  Object.values(groups).forEach(g => {
+    const c = g.children;
+    g.skus = c.map(x => x.sku).join(', ');
+    g.skuList = c.map(x => x.sku);
+    if (isAdData) {
+      g.total_rev = c.reduce((s,x) => s+x.total_rev, 0);
+      g.ad_sales = c.reduce((s,x) => s+x.ad_sales, 0);
+      g.cost = c.reduce((s,x) => s+x.cost, 0);
+      g.imps = c.reduce((s,x) => s+x.imps, 0);
+      g.clicks = c.reduce((s,x) => s+x.clicks, 0);
+      g.units = c.reduce((s,x) => s+x.units, 0);
+      g.units_same = c.reduce((s,x) => s+(x.units_same||0), 0);
+      g.acos = g.ad_sales > 0 ? g.cost/g.ad_sales*100 : 0;
+      g.roas = g.cost > 0 ? g.ad_sales/g.cost : 0;
+      g.tacos = g.total_rev > 0 ? g.cost/g.total_rev*100 : 0;
+      g.ctr = g.imps > 0 ? g.clicks/g.imps*100 : 0;
+      g.cvr_clicks = g.clicks > 0 ? g.units/g.clicks*100 : 0;
+    } else {
+      g.rev = c.reduce((s,x) => s+x.rev, 0);
+      g.rev_pp = c.reduce((s,x) => s+x.rev_pp, 0);
+      g.rev_ly = c.reduce((s,x) => s+x.rev_ly, 0);
+      g.units = c.reduce((s,x) => s+x.units, 0);
+      g.units_pp = c.reduce((s,x) => s+x.units_pp, 0);
+      g.units_ly = c.reduce((s,x) => s+(x.units_ly||0), 0);
+      g.gv = c.reduce((s,x) => s+x.gv, 0);
+      g.gv_pp = c.reduce((s,x) => s+x.gv_pp, 0);
+      g.gv_ly = c.reduce((s,x) => s+x.gv_ly, 0);
+      g.ret = c.reduce((s,x) => s+x.ret, 0);
+      g.ret_pp = c.reduce((s,x) => s+x.ret_pp, 0);
+      g.ret_ly = c.reduce((s,x) => s+(x.ret_ly||0), 0);
+      g.cvr = g.gv > 0 ? g.units/g.gv*100 : 0;
+      g.asp = g.units > 0 ? g.rev/g.units : 0;
+      g.ret_rate = g.units > 0 ? g.ret/g.units*100 : 0;
+      // PP comparison values — derive from aggregated totals for parent grouping accuracy
+      g.cvr_pp = g.gv_pp > 0 ? g.units_pp/g.gv_pp*100 : 0;
+      g.asp_pp = g.units_pp > 0 ? g.rev_pp/g.units_pp : 0;
+      g.ret_rate_pp = g.units_pp > 0 ? g.ret_pp/g.units_pp*100 : 0;
+      // LY comparison values
+      g.cvr_ly = g.gv_ly > 0 ? g.units_ly/g.gv_ly*100 : 0;
+      g.asp_ly = g.units_ly > 0 ? g.rev_ly/g.units_ly : 0;
+      g.ret_rate_ly = g.units_ly > 0 ? g.ret_ly/g.units_ly*100 : 0;
+      // % changes — PP
+      g.units_pct_pp = g.units_pp > 0 ? ((g.units - g.units_pp)/g.units_pp)*100 : (g.units > 0 ? 999 : 0);
+      g.gv_pct_pp = g.gv_pp > 0 ? ((g.gv - g.gv_pp)/g.gv_pp)*100 : (g.gv > 0 ? 999 : 0);
+      g.cvr_pct_pp = g.cvr_pp > 0 ? ((g.cvr - g.cvr_pp)/g.cvr_pp)*100 : 0;
+      g.asp_pct_pp = g.asp_pp > 0 ? ((g.asp - g.asp_pp)/g.asp_pp)*100 : 0;
+      g.ret_pct_pp = g.ret_pp > 0 ? ((g.ret - g.ret_pp)/g.ret_pp)*100 : (g.ret > 0 ? 999 : 0);
+      g.ret_rate_pct_pp = g.ret_rate_pp > 0 ? ((g.ret_rate - g.ret_rate_pp)/g.ret_rate_pp)*100 : 0;
+      // % changes — LY
+      g.units_pct_ly = g.units_ly > 0 ? ((g.units - g.units_ly)/g.units_ly)*100 : (g.units > 0 ? 999 : 0);
+      g.gv_pct_ly = g.gv_ly > 0 ? ((g.gv - g.gv_ly)/g.gv_ly)*100 : (g.gv > 0 ? 999 : 0);
+      g.cvr_pct_ly = g.cvr_ly > 0 ? ((g.cvr - g.cvr_ly)/g.cvr_ly)*100 : 0;
+      g.asp_pct_ly = g.asp_ly > 0 ? ((g.asp - g.asp_ly)/g.asp_ly)*100 : 0;
+      g.ret_pct_ly = g.ret_ly > 0 ? ((g.ret - g.ret_ly)/g.ret_ly)*100 : (g.ret > 0 ? 999 : 0);
+      g.ret_rate_pct_ly = g.ret_rate_ly > 0 ? ((g.ret_rate - g.ret_rate_ly)/g.ret_rate_ly)*100 : 0;
+      // Return dollar value
+      g.ret_val = g.ret * g.asp;
+      g.ret_val_pp = g.ret_pp * g.asp_pp;
+      g.ret_val_ly = g.ret_ly * (g.asp_ly || g.asp);
+      g.ret_val_pct_pp = g.ret_val_pp > 0 ? ((g.ret_val - g.ret_val_pp)/g.ret_val_pp)*100 : (g.ret_val > 0 ? 999 : 0);
+      g.ret_val_pct_ly = g.ret_val_ly > 0 ? ((g.ret_val - g.ret_val_ly)/g.ret_val_ly)*100 : (g.ret_val > 0 ? 999 : 0);
+      g.rev_change_pp = g.rev - g.rev_pp;
+      g.rev_change_ly = g.rev - g.rev_ly;
+      g.rev_pct_pp = g.rev_pp > 0 ? (g.rev_change_pp/g.rev_pp)*100 : (g.rev > 0 ? 999 : 0);
+      g.rev_pct_ly = g.rev_ly > 0 ? (g.rev_change_ly/g.rev_ly)*100 : (g.rev > 0 ? 999 : 0);
+    }
+  });
+  return Object.values(groups);
+}
+
+// Enrich child records with derived fields for sorting
+RAW_DATA.sales.forEach(r => {
+  r.rev_change_pp = r.rev - r.rev_pp;
+  r.rev_change_ly = r.rev - r.rev_ly;
+  r.rev_pct_pp = r.rev_pp > 0 ? (r.rev_change_pp/r.rev_pp)*100 : (r.rev > 0 ? 999 : 0);
+  r.rev_pct_ly = r.rev_ly > 0 ? (r.rev_change_ly/r.rev_ly)*100 : (r.rev > 0 ? 999 : 0);
+  r.ret_rate = r.units > 0 ? r.ret/r.units*100 : 0;
+  // Use source PP/LY values (already in data from extraction), derive ret_rate only
+  r.ret_rate_pp = r.units_pp > 0 ? r.ret_pp/r.units_pp*100 : 0;
+  r.units_ly = r.units_ly || 0;
+  r.ret_ly = r.ret_ly || 0;
+  r.ret_rate_ly = r.units_ly > 0 ? r.ret_ly/r.units_ly*100 : 0;
+  // PP % changes
+  r.units_pct_pp = r.units_pp > 0 ? ((r.units - r.units_pp)/r.units_pp)*100 : (r.units > 0 ? 999 : 0);
+  r.gv_pct_pp = r.gv_pp > 0 ? ((r.gv - r.gv_pp)/r.gv_pp)*100 : (r.gv > 0 ? 999 : 0);
+  r.gv_pct_ly = r.gv_ly > 0 ? ((r.gv - r.gv_ly)/r.gv_ly)*100 : (r.gv > 0 ? 999 : 0);
+  r.cvr_pct_pp = r.cvr_pp > 0 ? ((r.cvr - r.cvr_pp)/r.cvr_pp)*100 : 0;
+  r.asp_pct_pp = r.asp_pp > 0 ? ((r.asp - r.asp_pp)/r.asp_pp)*100 : 0;
+  r.ret_pct_pp = r.ret_pp > 0 ? ((r.ret - r.ret_pp)/r.ret_pp)*100 : (r.ret > 0 ? 999 : 0);
+  r.ret_rate_pct_pp = r.ret_rate_pp > 0 ? ((r.ret_rate - r.ret_rate_pp)/r.ret_rate_pp)*100 : 0;
+  // Return dollar value (estimated: returns x ASP)
+  r.ret_val = r.ret * r.asp;
+  r.ret_val_pp = r.ret_pp * (r.asp_pp || r.asp);
+  r.ret_val_ly = r.ret_ly * (r.asp_ly || r.asp);
+  r.ret_val_pct_pp = r.ret_val_pp > 0 ? ((r.ret_val - r.ret_val_pp)/r.ret_val_pp)*100 : (r.ret_val > 0 ? 999 : 0);
+  r.ret_val_pct_ly = r.ret_val_ly > 0 ? ((r.ret_val - r.ret_val_ly)/r.ret_val_ly)*100 : (r.ret_val > 0 ? 999 : 0);
+  // LY % changes
+  r.units_pct_ly = r.units_ly > 0 ? ((r.units - r.units_ly)/r.units_ly)*100 : (r.units > 0 ? 999 : 0);
+  r.cvr_pct_ly = r.cvr_ly > 0 ? ((r.cvr - r.cvr_ly)/r.cvr_ly)*100 : 0;
+  r.asp_pct_ly = r.asp_ly > 0 ? ((r.asp - r.asp_ly)/r.asp_ly)*100 : 0;
+  r.ret_pct_ly = r.ret_ly > 0 ? ((r.ret - r.ret_ly)/r.ret_ly)*100 : (r.ret > 0 ? 999 : 0);
+  r.ret_rate_pct_ly = r.ret_rate_ly > 0 ? ((r.ret_rate - r.ret_rate_ly)/r.ret_rate_ly)*100 : 0;
+});
+RAW_DATA.ads.forEach(r => {
+  r.acos = r.ad_sales > 0 ? r.cost/r.ad_sales*100 : 0;
+  r.roas = r.cost > 0 ? r.ad_sales/r.cost : 0;
+  r.tacos = r.total_rev > 0 ? r.cost/r.total_rev*100 : 0;
+  r.ctr = r.imps > 0 ? r.clicks/r.imps*100 : 0;
+  r.cvr_clicks = r.clicks > 0 ? r.units/r.clicks*100 : 0;
+  r.halo_units = r.units - (r.units_same || 0);
+  r.halo_pct = r.units > 0 ? r.halo_units/r.units*100 : 0;
+});
+RAW_DATA.campaigns.forEach(r => {
+  r.acos = r.sales > 0 ? r.spend/r.sales*100 : 0;
+  r.roas = r.spend > 0 ? r.sales/r.spend : 0;
+  r.ctr = r.imps > 0 ? r.clicks/r.imps*100 : 0;
+  r.cvr = r.clicks > 0 ? r.units/r.clicks*100 : 0;
+  r.budget_util = r.budget > 0 ? r.spend/r.budget*100 : 0;
+});
+
+const parentSales = aggregateByParent(RAW_DATA.sales, false);
+const parentAds = aggregateByParent(RAW_DATA.ads, true);
+
+// ============= RENDER SALES TABLE =============
+function renderSales() {
+  const isParent = state.view === 'parent';
+  const period = state.period;
+  const data = isParent ? [...parentSales] : [...RAW_DATA.sales];
+  const filter = state.filters.sales.toLowerCase();
+  const filtered = filter ? data.filter(r => {
+    const idText = isParent ? (r.parent + ' ' + r.skus).toLowerCase() : (r.asin + ' ' + r.sku).toLowerCase();
+    return idText.includes(filter);
+  }) : data;
+
+  // Sort
+  const s = state.sorts.sales;
+  filtered.sort((a,b) => {
+    let av = a[s.col], bv = b[s.col];
+    if (typeof av === 'string') return s.dir === 'asc' ? av.localeCompare(bv) : bv.localeCompare(av);
+    return s.dir === 'asc' ? av - bv : bv - av;
+  });
+
+  // Header
+  const cols = [
+    {key:isParent?'parent':'sku', label:isParent?'Parent ASIN / SKUs':'SKU', right:false},
+    {key:'rev', label:'Revenue', right:true},
+    {key:'units', label:'Units', right:true},
+    {key:'gv', label:'Glance Views', right:true},
+    {key:'cvr', label:'CVR', right:true},
+    {key:'asp', label:'ASP', right:true},
+    {key:'ret', label:'Returns', right:true},
+    {key:'ret_val', label:'Ret $', right:true},
+    {key:'ret_rate', label:'Ret Rate', right:true},
+  ];
+  document.getElementById('salesHead').innerHTML = cols.map(c => {
+    const sortCls = s.col === c.key ? (s.dir==='asc'?'sorted-asc':'sorted-desc') : '';
+    return `<th class="${c.right?'right':''} ${sortCls}" onclick="sortBy('sales','${c.key}')">${c.label}</th>`;
+  }).join('');
+
+  // Body
+  let totals = { rev:0, units:0, gv:0, ret:0, ret_val:0, rev_pp:0, rev_ly:0, units_pp:0, units_ly:0, gv_pp:0, gv_ly:0, ret_pp:0, ret_ly:0, ret_val_pp:0, ret_val_ly:0 };
+  let rows = '';
+  filtered.forEach((r, i) => {
+    totals.rev += r.rev; totals.units += r.units; totals.gv += r.gv; totals.ret += r.ret;
+    totals.ret_val += r.ret_val || 0;
+    totals.rev_pp += r.rev_pp; totals.rev_ly += r.rev_ly;
+    totals.units_pp += r.units_pp || 0; totals.units_ly += r.units_ly || 0;
+    totals.gv_pp += r.gv_pp || 0; totals.gv_ly += r.gv_ly || 0;
+    totals.ret_pp += r.ret_pp || 0; totals.ret_ly += r.ret_ly || 0;
+    totals.ret_val_pp += r.ret_val_pp || 0; totals.ret_val_ly += r.ret_val_ly || 0;
+    const change = r['rev_change_'+period];
+    const pct = r['rev_pct_'+period];
+    const expandable = isParent && r.children && r.children.length > 1;
+    const expanded = state.expanded.has(r.parent);
+    rows += `<tr class="${expandable?'expandable':''} ${expanded?'expanded':''}" ${expandable?`onclick="toggleExpand('${r.parent}')"`:''}>
+      <td><span class="name">${isParent ? r.parent : r.sku}</span>${isParent ? `<span class="child-skus">${r.skus}</span>` : `<span class="child-skus">${r.parent}</span>`}</td>
+      <td class="right">${fmt.moneyExact(r.rev)}${fmt.deltaPct(r['rev_pct_'+period])}</td>
+      <td class="right">${r.units.toLocaleString()}${fmt.deltaPct(r['units_pct_'+period])}</td>
+      <td class="right">${r.gv.toLocaleString()}${fmt.deltaPct(r['gv_pct_'+period])}</td>
+      <td class="right ${heatCVR(r.cvr)}">${r.cvr.toFixed(2)}%${fmt.deltaPct(r['cvr_pct_'+period])}</td>
+      <td class="right">$${r.asp.toFixed(2)}${fmt.deltaPct(r['asp_pct_'+period])}</td>
+      <td class="right">${r.ret.toLocaleString()}${fmt.deltaPct(r['ret_pct_'+period], '', true)}</td>
+      <td class="right">${fmt.moneyExact(r.ret_val)}${fmt.deltaPct(r['ret_val_pct_'+period], '', true)}</td>
+      <td class="right ${r.ret_rate>25?'down':r.ret_rate>15?'warn':''}">${r.ret_rate.toFixed(1)}%${fmt.deltaPct(r['ret_rate_pct_'+period], '', true)}</td>
+    </tr>`;
+    if (expandable && expanded) {
+      r.children.forEach(c => {
+        const cChange = c['rev_change_'+period];
+        const cPct = c['rev_pct_'+period];
+        rows += `<tr class="child-row">
+          <td><span class="name">${c.sku}</span><span class="child-skus">${c.asin}</span></td>
+          <td class="right">${fmt.moneyExact(c.rev)}${fmt.deltaPct(c['rev_pct_'+period])}</td>
+          <td class="right">${c.units.toLocaleString()}${fmt.deltaPct(c['units_pct_'+period])}</td>
+          <td class="right">${c.gv.toLocaleString()}${fmt.deltaPct(c['gv_pct_'+period])}</td>
+          <td class="right ${heatCVR(c.cvr)}">${c.cvr.toFixed(2)}%${fmt.deltaPct(c['cvr_pct_'+period])}</td>
+          <td class="right">$${c.asp.toFixed(2)}${fmt.deltaPct(c['asp_pct_'+period])}</td>
+          <td class="right">${c.ret.toLocaleString()}${fmt.deltaPct(c['ret_pct_'+period], '', true)}</td>
+          <td class="right">${fmt.moneyExact(c.ret_val)}${fmt.deltaPct(c['ret_val_pct_'+period], '', true)}</td>
+          <td class="right ${c.ret_rate>25?'down':c.ret_rate>15?'warn':''}">${c.ret_rate.toFixed(1)}%${fmt.deltaPct(c['ret_rate_pct_'+period], '', true)}</td>
+        </tr>`;
+      });
+    }
+  });
+
+  // Total row
+  const totChange = totals.rev - totals['rev_'+period];
+  const totPct = totals['rev_'+period] > 0 ? (totChange/totals['rev_'+period])*100 : 0;
+  const totCVR = totals.gv > 0 ? totals.units/totals.gv*100 : 0;
+  const totASP = totals.units > 0 ? totals.rev/totals.units : 0;
+  const totRetRate = totals.units > 0 ? totals.ret/totals.units*100 : 0;
+  // Period-aware comparison units
+  const compUnits = period === 'pp' ? totals.units_pp : totals.units_ly;
+  const compGv = period === 'pp' ? totals.gv_pp : totals.gv_ly;
+  const compRev = period === 'pp' ? totals.rev_pp : totals.rev_ly;
+  const compRet = period === 'pp' ? totals.ret_pp : totals.ret_ly;
+  // Portfolio % deltas
+  const totUnitsPct = compUnits > 0 ? ((totals.units - compUnits)/compUnits)*100 : 0;
+  const totGvPct = compGv > 0 ? ((totals.gv - compGv)/compGv)*100 : 0;
+  const compCVR = compGv > 0 ? compUnits/compGv*100 : 0;
+  const totCVRPct = compCVR > 0 ? ((totCVR - compCVR)/compCVR)*100 : 0;
+  const compASP = compUnits > 0 ? compRev/compUnits : 0;
+  const totASPPct = compASP > 0 ? ((totASP - compASP)/compASP)*100 : 0;
+  const totRetPct = compRet > 0 ? ((totals.ret - compRet)/compRet)*100 : 0;
+  const compRetVal = period === 'pp' ? totals.ret_val_pp : totals.ret_val_ly;
+  const totRetValPct = compRetVal > 0 ? ((totals.ret_val - compRetVal)/compRetVal)*100 : 0;
+  const compRetRate = compUnits > 0 ? compRet/compUnits*100 : 0;
+  const totRetRatePct = compRetRate > 0 ? ((totRetRate - compRetRate)/compRetRate)*100 : 0;
+  const salesTotalRow = `<tr class="total-row">
+    <td><span class="name">TOTAL</span></td>
+    <td class="right">${fmt.moneyExact(totals.rev)}${fmt.deltaPct(totPct)}</td>
+    <td class="right">${totals.units.toLocaleString()}${fmt.deltaPct(totUnitsPct)}</td>
+    <td class="right">${totals.gv.toLocaleString()}${fmt.deltaPct(totGvPct)}</td>
+    <td class="right">${totCVR.toFixed(2)}%${fmt.deltaPct(totCVRPct)}</td>
+    <td class="right">$${totASP.toFixed(2)}${fmt.deltaPct(totASPPct)}</td>
+    <td class="right">${totals.ret.toLocaleString()}${fmt.deltaPct(totRetPct, '', true)}</td>
+    <td class="right">${fmt.moneyExact(totals.ret_val)}${fmt.deltaPct(totRetValPct, '', true)}</td>
+    <td class="right">${totRetRate.toFixed(1)}%${fmt.deltaPct(totRetRatePct, '', true)}</td>
+  </tr>`;
+
+  document.getElementById('salesBody').innerHTML = rows || '<tr><td colspan="9" class="empty-state">No matches</td></tr>';
+  document.getElementById('salesFoot').innerHTML = salesTotalRow;
+  document.getElementById('salesPeriodSub').textContent = period === 'pp' ? 'vs Prior Period (Mar 2026)' : 'vs Last Year (Apr 2025)';
+  document.getElementById('salesSectionTitle').textContent = `Sales Performance — ${isParent?'Parent ASIN':'Child SKU'}`;
+}
+
+// ============= RENDER ADS TABLE =============
+function renderAds() {
+  const isParent = state.view === 'parent';
+  const period = state.period;
+  const data = isParent ? [...parentAds] : [...RAW_DATA.ads];
+  const filter = state.filters.ads.toLowerCase();
+  const filtered = filter ? data.filter(r => {
+    const idText = isParent ? (r.parent + ' ' + r.skus).toLowerCase() : (r.asin + ' ' + r.sku).toLowerCase();
+    return idText.includes(filter);
+  }) : data;
+
+  // Build a lookup from sales data for revenue % changes
+  const salesLookup = {};
+  const salesSrc = isParent ? parentSales : RAW_DATA.sales;
+  salesSrc.forEach(r => {
+    const key = isParent ? r.parent : r.asin;
+    salesLookup[key] = r;
+  });
+
+  const s = state.sorts.ads;
+  filtered.sort((a,b) => {
+    let av = a[s.col], bv = b[s.col];
+    if (typeof av === 'string') return s.dir === 'asc' ? av.localeCompare(bv) : bv.localeCompare(av);
+    return s.dir === 'asc' ? av - bv : bv - av;
+  });
+
+  const benchmarks = {
+    acos: {
+      title: 'ACOS Benchmarks (Sponsored Products)',
+      rows: [
+        ['Amazon Avg (All Categories)', '~30%'],
+        ['Top Performers', '22-25%'],
+        ['Home & Kitchen Avg', '~27%'],
+        ['Launch Phase (Acceptable)', '35-45%'],
+        ['Established Products Target', '15-25%'],
+      ],
+      src: 'Ad Badger 2026, Canopy Management 2026, Atom11 2026'
+    },
+    roas: {
+      title: 'ROAS Benchmarks',
+      rows: [
+        ['Amazon Avg', '~3.4x'],
+        ['Good ROAS', '4x+'],
+        ['Top Performers', '4-4.5x'],
+        ['Home & Garden Category', '3.6x'],
+        ['Electronics Category', '4.0x'],
+      ],
+      src: 'Atom11 2026, Triple Whale 2025, Osmos 2026'
+    },
+    tacos: {
+      title: 'TACOS Benchmarks',
+      rows: [
+        ['Established Products', '8-12%'],
+        ['Good TACOS', '10-15%'],
+        ['Active Launches', '15-20%'],
+        ['Rising TACOS + Flat ROAS', 'Organic slipping'],
+      ],
+      src: 'Canopy Management 2026, Atom11 2026'
+    },
+    ctr: {
+      title: 'CTR Benchmarks (Sponsored Products)',
+      rows: [
+        ['Amazon Avg (All Categories)', '0.3-0.5%'],
+        ['Home & Kitchen', '~0.45%'],
+        ['Ad Badger Avg', '0.59%'],
+        ['Top Sellers', '1%+'],
+        ['Below 0.3%', 'Review targeting'],
+      ],
+      src: 'Ad Badger 2026, Sequence Commerce 2026, Trellis 2026'
+    },
+    cvr_clicks: {
+      title: 'Ad CVR Benchmarks (Click-to-Purchase)',
+      rows: [
+        ['Amazon Avg', '9.5-10.5%'],
+        ['Strong Performance', '13-15%'],
+        ['Home & Kitchen', '~6.5%'],
+        ['Sponsored Products Range', '8-15%'],
+        ['Below Category Avg', 'Listing issue'],
+      ],
+      src: 'Canopy Management 2026, Ad Badger 2026, Sequence Commerce 2026'
+    },
+  };
+
+  const cols = [
+    {key:isParent?'parent':'sku', label:isParent?'Parent ASIN / SKUs':'SKU', right:false},
+    {key:'total_rev', label:'Total Rev', right:true},
+    {key:'ad_sales', label:'Ad Sales', right:true},
+    {key:'cost', label:'Spend', right:true},
+    {key:'acos', label:'ACOS', right:true},
+    {key:'roas', label:'ROAS', right:true},
+    {key:'tacos', label:'TACOS', right:true},
+    {key:'imps', label:'Impressions', right:true},
+    {key:'clicks', label:'Clicks', right:true},
+    {key:'ctr', label:'CTR', right:true},
+    {key:'cvr_clicks', label:'CVR', right:true},
+  ];
+  document.getElementById('adsHead').innerHTML = cols.map(c => {
+    const sortCls = s.col === c.key ? (s.dir==='asc'?'sorted-asc':'sorted-desc') : '';
+    const bench = benchmarks[c.key];
+    const tipHtml = bench ? `<div class="bench-tip" onclick="event.stopPropagation()"><strong>${bench.title}</strong>${bench.rows.map(r => `<div class="bench-row"><span class="bench-label">${r[0]}</span><span class="bench-val">${r[1]}</span></div>`).join('')}<div class="bench-src">Sources: ${bench.src}</div></div>` : '';
+    const tipAttr = bench ? ' data-tip="1"' : '';
+    return `<th class="${c.right?'right':''} ${sortCls}"${tipAttr} onclick="sortBy('ads','${c.key}')" style="position:relative">${c.label}${bench ? ' <span style="font-size:8px;opacity:.5">ⓘ</span>' : ''}${tipHtml}</th>`;
+  }).join('');
+
+  let totals = { total_rev:0, ad_sales:0, cost:0, imps:0, clicks:0, units:0, total_rev_pp:0, total_rev_ly:0 };
+  let rows = '';
+  filtered.forEach(r => {
+    totals.total_rev += r.total_rev; totals.ad_sales += r.ad_sales; totals.cost += r.cost;
+    totals.imps += r.imps; totals.clicks += r.clicks; totals.units += r.units;
+    // Get revenue change from sales data
+    const key = isParent ? r.parent : r.asin;
+    const sl = salesLookup[key];
+    const revPctPP = sl ? sl.rev_pct_pp : null;
+    const revPctLY = sl ? sl.rev_pct_ly : null;
+    const revPct = period === 'pp' ? revPctPP : revPctLY;
+    if (sl) { totals.total_rev_pp += sl.rev_pp || 0; totals.total_rev_ly += sl.rev_ly || 0; }
+    const expandable = isParent && r.children && r.children.length > 1;
+    const expanded = state.expanded.has('ad_'+r.parent);
+    rows += `<tr class="${expandable?'expandable':''} ${expanded?'expanded':''}" ${expandable?`onclick="toggleExpand('ad_${r.parent}')"`:''}>
+      <td><span class="name">${isParent ? r.parent : r.sku}</span>${isParent ? `<span class="child-skus">${r.skus}</span>` : `<span class="child-skus">${r.parent}</span>`}</td>
+      <td class="right">${fmt.moneyExact(r.total_rev)}${revPct !== null ? fmt.deltaPct(revPct) : ''}</td>
+      <td class="right">${fmt.moneyExact(r.ad_sales)}</td>
+      <td class="right">${fmt.moneyExact(r.cost)}</td>
+      <td class="right ${heatACOS(r.acos)}">${r.acos.toFixed(1)}%</td>
+      <td class="right ${heatROAS(r.roas)}">${r.roas.toFixed(1)}x</td>
+      <td class="right ${heatTACOS(r.tacos)}">${r.tacos.toFixed(1)}%</td>
+      <td class="right">${fmt.num(r.imps)}</td>
+      <td class="right">${r.clicks.toLocaleString()}</td>
+      <td class="right">${r.ctr.toFixed(2)}%</td>
+      <td class="right ${heatCVR(r.cvr_clicks)}">${r.cvr_clicks.toFixed(1)}%</td>
+    </tr>`;
+    if (expandable && expanded) {
+      r.children.forEach(c => {
+        const csl = salesLookup[c.asin];
+        const cRevPct = csl ? (period === 'pp' ? csl.rev_pct_pp : csl.rev_pct_ly) : null;
+        rows += `<tr class="child-row">
+          <td><span class="name">${c.sku}</span><span class="child-skus">${c.asin}</span></td>
+          <td class="right">${fmt.moneyExact(c.total_rev)}${cRevPct !== null ? fmt.deltaPct(cRevPct) : ''}</td>
+          <td class="right">${fmt.moneyExact(c.ad_sales)}</td>
+          <td class="right">${fmt.moneyExact(c.cost)}</td>
+          <td class="right ${heatACOS(c.acos)}">${c.acos.toFixed(1)}%</td>
+          <td class="right ${heatROAS(c.roas)}">${c.roas.toFixed(1)}x</td>
+          <td class="right ${heatTACOS(c.tacos)}">${c.tacos.toFixed(1)}%</td>
+          <td class="right">${fmt.num(c.imps)}</td>
+          <td class="right">${c.clicks.toLocaleString()}</td>
+          <td class="right">${c.ctr.toFixed(2)}%</td>
+          <td class="right ${heatCVR(c.cvr_clicks)}">${c.cvr_clicks.toFixed(1)}%</td>
+        </tr>`;
+      });
+    }
+  });
+
+  const totACOS = totals.ad_sales > 0 ? totals.cost/totals.ad_sales*100 : 0;
+  const totROAS = totals.cost > 0 ? totals.ad_sales/totals.cost : 0;
+  const totTACOS = totals.total_rev > 0 ? totals.cost/totals.total_rev*100 : 0;
+  const totCTR = totals.imps > 0 ? totals.clicks/totals.imps*100 : 0;
+  const totCVR = totals.clicks > 0 ? totals.units/totals.clicks*100 : 0;
+  const totRevComp = period === 'pp' ? totals.total_rev_pp : totals.total_rev_ly;
+  const totRevPct = totRevComp > 0 ? ((totals.total_rev - totRevComp)/totRevComp)*100 : 0;
+  const adsTotalRow = `<tr class="total-row">
+    <td><span class="name">TOTAL</span></td>
+    <td class="right">${fmt.moneyExact(totals.total_rev)}${fmt.deltaPct(totRevPct)}</td>
+    <td class="right">${fmt.moneyExact(totals.ad_sales)}</td>
+    <td class="right">${fmt.moneyExact(totals.cost)}</td>
+    <td class="right">${totACOS.toFixed(1)}%</td>
+    <td class="right">${totROAS.toFixed(1)}x</td>
+    <td class="right">${totTACOS.toFixed(1)}%</td>
+    <td class="right">${fmt.num(totals.imps)}</td>
+    <td class="right">${totals.clicks.toLocaleString()}</td>
+    <td class="right">${totCTR.toFixed(2)}%</td>
+    <td class="right">${totCVR.toFixed(1)}%</td>
+  </tr>`;
+
+  document.getElementById('adsBody').innerHTML = rows || '<tr><td colspan="11" class="empty-state">No matches</td></tr>';
+  document.getElementById('adsFoot').innerHTML = adsTotalRow;
+  document.getElementById('adSectionTitle').textContent = `Advertising Performance — ${isParent?'Parent ASIN':'Child SKU'}`;
+  document.getElementById('adsPeriodSub').textContent = `Sponsored Products \u2022 ${period === 'pp' ? 'vs Prior Period (Mar 2026)' : 'vs Last Year (Apr 2025)'}`;
+}
+
+// ============= RENDER REVENUE SHARE =============
+function renderRevShare() {
+  const isParent = state.view === 'parent';
+  const data = isParent ? [...parentSales] : [...RAW_DATA.sales];
+  data.sort((a,b) => b.rev - a.rev);
+  const total = data.reduce((s,r) => s+r.rev, 0);
+  const colors = ['#2563eb','#0891b2','#7c3aed','#059669','#d97706','#db2777','#4f46e5','#0d9488','#ea580c'];
+  const top = data.slice(0,8);
+  const otherSum = data.slice(8).reduce((s,r) => s+r.rev, 0);
+  const top5Pct = top.slice(0,5).reduce((s,r) => s+r.rev, 0) / total * 100;
+
+  let bar = '';
+  let legend = '';
+  top.forEach((r, i) => {
+    const pct = r.rev/total*100;
+    const label = isParent ? r.parent : r.sku;
+    bar += `<div style="width:${pct}%;background:${colors[i]}" title="${label}: ${fmt.moneyExact(r.rev)}"></div>`;
+    if (i < 5) legend += `<span><span class="swatch" style="background:${colors[i]}"></span> ${label} ${pct.toFixed(1)}%</span>`;
+  });
+  if (otherSum > 0) {
+    const pct = otherSum/total*100;
+    bar += `<div style="width:${pct}%;background:var(--surface2)" title="Other: ${fmt.moneyExact(otherSum)}"></div>`;
+    legend += `<span><span class="swatch" style="background:var(--surface2)"></span> Other ${pct.toFixed(1)}%</span>`;
+  }
+
+  document.getElementById('revShareBar').innerHTML = bar;
+  document.getElementById('revShareLegend').innerHTML = legend;
+  document.getElementById('revShareSub').textContent = `by ${isParent?'Parent ASIN':'Child SKU'} — Top 5 = ${top5Pct.toFixed(1)}% of total`;
+}
+
+// ============= RENDER CAMPAIGNS =============
+function renderCampaigns() {
+  const data = [...RAW_DATA.campaigns];
+  const filter = state.filters.camp.toLowerCase();
+  const filtered = filter ? data.filter(r => r.name.toLowerCase().includes(filter)) : data;
+  const s = state.sorts.camp;
+  filtered.sort((a,b) => {
+    let av = a[s.col], bv = b[s.col];
+    if (typeof av === 'string') return s.dir === 'asc' ? av.localeCompare(bv) : bv.localeCompare(av);
+    return s.dir === 'asc' ? av - bv : bv - av;
+  });
+
+  const cols = [
+    {key:'name', label:'Campaign', right:false},
+    {key:'type', label:'Type', right:false},
+    {key:'spend', label:'Spend', right:true},
+    {key:'sales', label:'Sales', right:true},
+    {key:'acos', label:'ACOS', right:true},
+    {key:'roas', label:'ROAS', right:true},
+  ];
+  document.getElementById('campHead').innerHTML = cols.map(c => {
+    const sortCls = s.col === c.key ? (s.dir==='asc'?'sorted-asc':'sorted-desc') : '';
+    return `<th class="${c.right?'right':''} ${sortCls}" onclick="sortBy('camp','${c.key}')">${c.label}</th>`;
+  }).join('');
+
+  let totals = { spend:0, sales:0 };
+  let rows = '';
+  filtered.forEach(r => {
+    totals.spend += r.spend; totals.sales += r.sales;
+    rows += `<tr>
+      <td><span class="name" title="${r.name}">${r.name.length > 35 ? r.name.substring(0,35)+'…' : r.name}</span></td>
+      <td>${r.type}</td>
+      <td class="right">${fmt.moneyExact(r.spend)}</td>
+      <td class="right">${fmt.moneyExact(r.sales)}</td>
+      <td class="right ${heatACOS(r.acos)}">${r.acos.toFixed(1)}%</td>
+      <td class="right ${heatROAS(r.roas)}">${r.roas.toFixed(1)}x</td>
+    </tr>`;
+  });
+  const totACOS = totals.sales > 0 ? totals.spend/totals.sales*100 : 0;
+  const totROAS = totals.spend > 0 ? totals.sales/totals.spend : 0;
+  const campTotalRow = `<tr class="total-row"><td><span class="name">TOTAL</span></td><td class="right">$1,659,682</td><td class="right">$973,842</td><td class="right">$100,581</td><td class="right">—</td><td class="right">6.06%</td><td class="right">—</td></tr>`;
+  document.getElementById('campBody').innerHTML = rows || '<tr><td colspan="6" class="empty-state">No matches</td></tr>';
+  document.getElementById('campFoot').innerHTML = campTotalRow;
+}
+
+// ============= RENDER INSIGHTS =============
+function renderInsights() {
+  const ins = [];
+  // 1. Best ROAS parent
+  const bestRoas = [...parentAds].filter(r => r.cost > 100).sort((a,b) => b.roas - a.roas)[0];
+  if (bestRoas) ins.push({icon:'good', focus:'Ad Efficiency — Scale Opportunity', text:`<b>${bestRoas.skus}</b> (${bestRoas.parent}) is your best efficiency play — ${bestRoas.roas.toFixed(1)}x ROAS at ${bestRoas.tacos.toFixed(1)}% TACOS. Worth scaling spend.`});
+
+  // 2. Worst TACOS
+  const worstTacos = [...parentAds].filter(r => r.cost > 1000).sort((a,b) => b.tacos - a.tacos)[0];
+  if (worstTacos) ins.push({icon:'warn', focus:'Ad Efficiency — Spend Review', text:`<b>${worstTacos.skus}</b> (${worstTacos.parent}) has elevated TACOS at ${worstTacos.tacos.toFixed(1)}% on $${Math.round(worstTacos.cost).toLocaleString()} spend — review keyword bids.`});
+
+  // 3. High return rate
+  const highRet = [...parentSales].filter(r => r.units > 50).map(r => ({...r, retRate: r.ret/r.units*100})).sort((a,b) => b.retRate - a.retRate)[0];
+  if (highRet && highRet.retRate > 25) ins.push({icon:'bad', focus:'Operations — Product Quality / Listing Accuracy', text:`<b>${highRet.skus}</b> (${highRet.parent}) has a ${highRet.retRate.toFixed(0)}% return rate (${highRet.ret} returns on ${highRet.units} units) — investigate listing accuracy or product quality.`});
+
+  // 4. Biggest YoY gain
+  const yoyGain = [...parentSales].filter(r => r.rev_ly > 5000).sort((a,b) => b.rev_pct_ly - a.rev_pct_ly)[0];
+  if (yoyGain) ins.push({icon:'good', focus:'Growth — Year-over-Year Trend', text:`<b>${yoyGain.skus}</b> (${yoyGain.parent}) grew ${yoyGain.rev_pct_ly.toFixed(0)}% YoY — strongest established product trend.`});
+
+  // 5. Biggest YoY decline
+  const yoyDecline = [...parentSales].filter(r => r.rev_ly > 10000).sort((a,b) => a.rev_pct_ly - b.rev_pct_ly)[0];
+  if (yoyDecline && yoyDecline.rev_pct_ly < -20) ins.push({icon:'bad', focus:'Risk — Year-over-Year Decline', text:`<b>${yoyDecline.skus}</b> (${yoyDecline.parent}) down ${Math.abs(yoyDecline.rev_pct_ly).toFixed(0)}% YoY — losing ground vs Apr 2025.`});
+
+  // 6. Low CVR with high views
+  const lowCvrHighGv = [...parentSales].filter(r => r.gv > 10000).sort((a,b) => a.cvr - b.cvr)[0];
+  if (lowCvrHighGv && lowCvrHighGv.cvr < 1.5) ins.push({icon:'warn', focus:'Marketing — Listing Optimization', text:`<b>${lowCvrHighGv.skus}</b> (${lowCvrHighGv.parent}) has ${lowCvrHighGv.gv.toLocaleString()} views but only ${lowCvrHighGv.cvr.toFixed(2)}% CVR — listing optimization opportunity.`});
+
+  // 7. Highest ad dependency
+  const adDependent = [...parentAds].filter(r => r.total_rev > 5000 && r.ad_sales > 0).map(r => ({...r, adPct: r.ad_sales/r.total_rev*100})).sort((a,b) => b.adPct - a.adPct)[0];
+  if (adDependent && adDependent.adPct > 70) ins.push({icon:'warn', focus:'Marketing — Organic Ranking Health', text:`<b>${adDependent.skus}</b> (${adDependent.parent}) is ${adDependent.adPct.toFixed(0)}% ad-dependent — $${Math.round(adDependent.ad_sales).toLocaleString()} ad sales vs $${Math.round(adDependent.total_rev).toLocaleString()} total. Organic ranking may need attention.`});
+
+  // 8. Best CVR performer
+  const bestCvr = [...parentSales].filter(r => r.gv > 3000 && r.units > 50).sort((a,b) => b.cvr - a.cvr)[0];
+  if (bestCvr) ins.push({icon:'good', focus:'Marketing — Conversion Leader', text:`<b>${bestCvr.skus}</b> (${bestCvr.parent}) leads conversion at ${bestCvr.cvr.toFixed(2)}% CVR on ${bestCvr.gv.toLocaleString()} views — high-intent traffic, consider increasing spend.`});
+
+  // 9. Biggest MoM revenue gainer
+  const momGain = [...parentSales].filter(r => r.rev_pp > 5000).sort((a,b) => {
+    const aPct = a.rev_pp > 0 ? (a.rev - a.rev_pp)/a.rev_pp : 0;
+    const bPct = b.rev_pp > 0 ? (b.rev - b.rev_pp)/b.rev_pp : 0;
+    return bPct - aPct;
+  })[0];
+  if (momGain) {
+    const momPct = momGain.rev_pp > 0 ? ((momGain.rev - momGain.rev_pp)/momGain.rev_pp*100) : 0;
+    if (momPct > 15) ins.push({icon:'good', focus:'Growth — Month-over-Month Momentum', text:`<b>${momGain.skus}</b> (${momGain.parent}) surged +${momPct.toFixed(0)}% MoM — up from $${Math.round(momGain.rev_pp).toLocaleString()} to $${Math.round(momGain.rev).toLocaleString()}. Momentum to capitalize on.`});
+  }
+
+  // 10. Wasteful campaign
+  const wastefulCamp = [...RAW_DATA.campaigns].filter(r => r.spend > 500 && r.sales > 0).sort((a,b) => {
+    return (b.spend/b.sales) - (a.spend/a.sales);
+  })[0];
+  if (wastefulCamp && wastefulCamp.spend/wastefulCamp.sales > 0.15) {
+    const campAcos = (wastefulCamp.spend/wastefulCamp.sales*100);
+    ins.push({icon:'bad', focus:'Ad Efficiency — Campaign Optimization', text:`Campaign <b>${wastefulCamp.name.substring(0,40)}</b> has ${campAcos.toFixed(1)}% ACOS on $${Math.round(wastefulCamp.spend).toLocaleString()} spend — lowest efficiency active campaign. Consider pausing or restructuring.`});
+  }
+
+  document.getElementById('insightsList').innerHTML = ins.slice(0,10).map(i =>
+    `<div class="insight-card"><div class="tag ${i.icon}"></div><div><span>${i.text}</span><div class="insight-focus">${i.focus}</div></div></div>`
+  ).join('');
+}
+
+// ============= TEXT SCALING =============
+const SCALE_STEPS = [75, 85, 90, 95, 100, 110, 120, 130];
+let scaleIdx = SCALE_STEPS.indexOf(100);
+const savedScale = localStorage.getItem('cuckoo_scale');
+if (savedScale) {
+  const si = SCALE_STEPS.indexOf(parseInt(savedScale));
+  if (si >= 0) { scaleIdx = si; applyScale(); }
+}
+function applyScale() {
+  const pct = SCALE_STEPS[scaleIdx];
+  const factor = pct / 100;
+  document.documentElement.style.setProperty('--base-font', (13 * factor) + 'px');
+  document.querySelectorAll('.data-table td').forEach(el => el.style.fontSize = (12 * factor) + 'px');
+  document.querySelectorAll('.data-table th').forEach(el => el.style.fontSize = (10.5 * factor) + 'px');
+  document.querySelectorAll('.data-table .name').forEach(el => el.style.fontSize = (12.5 * factor) + 'px');
+  document.querySelectorAll('.data-table .child-skus').forEach(el => el.style.fontSize = (10.5 * factor) + 'px');
+  document.querySelectorAll('.data-table .child-row td').forEach(el => el.style.fontSize = (11.5 * factor) + 'px');
+  document.querySelectorAll('.kpi-val').forEach(el => {
+    const isHero = el.closest('.hero');
+    el.style.fontSize = ((isHero ? 34 : 24) * factor) + 'px';
+  });
+  document.querySelectorAll('.kpi-label').forEach(el => el.style.fontSize = (10 * factor) + 'px');
+  document.querySelectorAll('.kpi-change').forEach(el => el.style.fontSize = (10 * factor) + 'px');
+  document.querySelectorAll('.kpi-sub').forEach(el => el.style.fontSize = (9.5 * factor) + 'px');
+  document.querySelectorAll('.insight-card').forEach(el => el.style.fontSize = (11.5 * factor) + 'px');
+  document.querySelectorAll('.section-label').forEach(el => el.style.fontSize = (11 * factor) + 'px');
+  document.querySelectorAll('.card-header h3').forEach(el => el.style.fontSize = (13 * factor) + 'px');
+  document.querySelectorAll('.delta').forEach(el => el.style.fontSize = (8.5 * factor) + 'px');
+  document.getElementById('scaleLabel').textContent = pct + '%';
+  localStorage.setItem('cuckoo_scale', pct);
+}
+function scaleText(dir) {
+  scaleIdx = Math.max(0, Math.min(SCALE_STEPS.length - 1, scaleIdx + dir));
+  applyScale();
+}
+
+function exportPDF() {
+  // Temporarily expand all parent rows so the PDF captures everything
+  const wasExpanded = new Set(state.expanded);
+  parentSales.forEach(r => { if (r.children && r.children.length > 1) state.expanded.add(r.parent); });
+  renderAll();
+  // Short delay to let DOM settle, then print
+  setTimeout(() => {
+    window.print();
+    // Restore original expanded state
+    state.expanded = wasExpanded;
+    renderAll();
+  }, 100);
+}
+
+// ============= INTERACTIVITY =============
+function sortBy(table, col) {
+  const s = state.sorts[table];
+  if (s.col === col) s.dir = s.dir === 'asc' ? 'desc' : 'asc';
+  else { s.col = col; s.dir = 'desc'; }
+  renderAll();
+}
+
+function toggleExpand(key) {
+  if (state.expanded.has(key)) state.expanded.delete(key);
+  else state.expanded.add(key);
+  renderAll();
+}
+
+function exportTable(tableId, filename) {
+  const table = document.getElementById(tableId);
+  const rows = [];
+  table.querySelectorAll('tr').forEach(tr => {
+    const cells = [];
+    tr.querySelectorAll('th, td').forEach(c => {
+      let txt = c.innerText.replace(/[\n\r]+/g, ' ').replace(/"/g, '""');
+      cells.push(`"${txt}"`);
+    });
+    if (cells.length) rows.push(cells.join(','));
+  });
+  const csv = rows.join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `cuckoo_${filename}_apr2026.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// View toggle
+document.querySelectorAll('.ctrl-btn[data-view]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    state.view = btn.dataset.view;
+    localStorage.setItem('cuckoo_view', state.view);
+    document.querySelectorAll('.ctrl-btn[data-view]').forEach(b => b.classList.toggle('active', b === btn));
+    state.expanded.clear();
+    renderAll();
+  });
+});
+
+// Period selector
+document.getElementById('periodSelect').addEventListener('change', e => {
+  state.period = e.target.value;
+  localStorage.setItem('cuckoo_period', state.period);
+  renderAll();
+});
+
+// Search inputs
+document.getElementById('salesSearch').addEventListener('input', e => { state.filters.sales = e.target.value; renderSales(); if(SCALE_STEPS[scaleIdx]!==100) applyScale(); });
+document.getElementById('invSearch').addEventListener('input', e => { state.filters.inv = e.target.value; renderInventory(); if(SCALE_STEPS[scaleIdx]!==100) applyScale(); });
+document.getElementById('adsSearch').addEventListener('input', e => { state.filters.ads = e.target.value; renderAds(); if(SCALE_STEPS[scaleIdx]!==100) applyScale(); });
+document.getElementById('campSearch').addEventListener('input', e => { state.filters.camp = e.target.value; renderCampaigns(); if(SCALE_STEPS[scaleIdx]!==100) applyScale(); });
+
+function renderRevMix() {
+  const adSales = 894052;
+  const totalSales = 1476885;
+  const organicSales = totalSales - adSales;
+  const adPct = (adSales / totalSales * 100).toFixed(1);
+  const orgPct = (organicSales / totalSales * 100).toFixed(1);
+  document.getElementById('revMixBar').innerHTML = `<div class="rev-share-bar"><div style="width:${adPct}%;background:#2563eb" title="Ad-Attributed: ${adPct}%"></div><div style="width:${orgPct}%;background:#059669" title="Organic: ${orgPct}%"></div></div>`;
+}
+
+function renderAll() {
+  renderKPIs();
+  renderRevMix();
+  renderSales();
+  renderInventory();
+  renderAds();
+  renderRevShare();
+  renderCampaigns();
+  renderInsights();
+  // Re-apply text scaling to newly rendered DOM elements
+  if (SCALE_STEPS[scaleIdx] !== 100) applyScale();
+}
+
+renderAll();
+</script>
+</body>
+</html>
